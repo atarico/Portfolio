@@ -8,7 +8,7 @@
   --color-accent: #00ff41;
   --color-accent-dim: rgba(0, 255, 65, 0.08);
   --color-body: #f0f0f0;
-  --color-muted: #555555;
+  --color-muted: #8f8f8f; /* AA sobre --color-surface */
 
   --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
 }

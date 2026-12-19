@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Hero from './Hero.astro';
 import AgentChat from './AgentChat.astro';
 import About from './About.astro';
+import Metrics from './Metrics.astro';
 import Projects from './Projects.astro';
 import Experience from './Experience.astro';
 import TechStack from './TechStack.astro';
@@ -15,6 +16,7 @@ import { routes } from '../i18n/routes';
 
 <Layout alternates={routes.home}>
   <Hero />
+  <Metrics />
   <AgentChat />
   <Experience />
   <Projects />

@@ -2,9 +2,11 @@ export const es = {
   meta: {
     htmlLang: 'es',
     ogLocale: 'es_AR',
-    title: 'Agustín Tarico | Full Stack Developer',
+    title: 'Agustín Tarico | Full Stack Developer & AI Agent Developer',
     description: (years: number) =>
-      `FullStack Dev, ${years} años de experiencia. Apps web con TS, React/Next, Node y PostgreSQL. Automatizo con Python y FastAPI. IA: agentes, MCPs, skills, LLMs y RAG.`,
+      `Construyo aplicaciones web en producción y agentes de IA con TypeScript, React, Node.js y Python. ${years} años de experiencia. San Nicolás, Buenos Aires.`,
+    jobTitle: 'Full Stack Developer & AI Agent Developer',
+    ogImageAlt: 'Agustín Tarico, Full Stack Developer & AI Agent Developer. TypeScript, React, Node.js y Python.',
   },
   common: {
     skipLink: 'Saltar al contenido',
@@ -19,7 +21,7 @@ export const es = {
     main: 'Navegación principal',
     mobile: 'Menú de navegación móvil',
     openMenu: 'Abrir menú de navegación',
-    home: 'Agustín Tarico — inicio',
+    home: 'atarico — inicio',
     links: {
       agent:      { label: 'Agente',      cmd: 'ask --about atarico' },
       experience: { label: 'Experiencia', cmd: 'git log --experience' },
@@ -42,6 +44,16 @@ export const es = {
     download: 'Descargar CV',
     downloadIn: { es: 'Descargar CV', en: 'Descargar CV (en inglés)' },
     fileLabel: { es: 'Español (PDF)', en: 'Inglés (PDF)' },
+  },
+  metrics: {
+    title: 'En números',
+    items: [
+      { value: '1.079', label: 'tests en CI' },
+      { value: '72', label: 'farmacias en un servicio público' },
+      { value: '6', label: 'personas operan Estación Primera a diario' },
+      // 30+ por cohorte en la UTN y 80+ en Argentina Programa.
+      { value: '+110', label: 'estudiantes formados' },
+    ],
   },
   agent: {
     title: 'Preguntale a mi agente',
@@ -84,9 +96,9 @@ export const es = {
     less: 'ver menos',
     caseStudy: 'Ver caso',
     caseLabel: (title: string) => `Ver caso de estudio: ${title}`,
-    repoLabel: (title: string, label: string) => `${label}: repositorio de ${title}`,
+    repoOf: (title: string) => `: repositorio de ${title}`,
     demoLabel: (title: string) => `Demo de ${title}`,
-    starsLabel: (count: number) => `${count} estrellas`,
+    starsLabel: (count: number) => `, ${count} estrellas`,
     basedOn: 'Basado en',
     license: (name: string) => `licencia ${name}`,
     private: 'Privado',

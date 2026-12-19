@@ -4,9 +4,11 @@ export const en: Dictionary = {
   meta: {
     htmlLang: 'en',
     ogLocale: 'en_US',
-    title: 'Agustín Tarico | Full Stack Developer',
+    title: 'Agustín Tarico | Full Stack Developer & AI Agent Developer',
     description: (years) =>
-      `Full Stack Dev, ${years} years of experience. Web apps with TS, React/Next, Node and PostgreSQL. Automation with Python and FastAPI. AI: agents, MCPs, skills, LLMs and RAG.`,
+      `I build production web apps and AI agents with TypeScript, React, Node.js and Python. ${years} years of experience. San Nicolás, Buenos Aires, Argentina.`,
+    jobTitle: 'Full Stack Developer & AI Agent Developer',
+    ogImageAlt: 'Agustín Tarico, Full Stack Developer & AI Agent Developer. TypeScript, React, Node.js and Python.',
   },
   common: {
     skipLink: 'Skip to content',
@@ -21,7 +23,7 @@ export const en: Dictionary = {
     main: 'Main navigation',
     mobile: 'Mobile navigation menu',
     openMenu: 'Open navigation menu',
-    home: 'Agustín Tarico — home',
+    home: 'atarico — home',
     links: {
       agent:      { label: 'Agent',      cmd: 'ask --about atarico' },
       experience: { label: 'Experience', cmd: 'git log --experience' },
@@ -44,6 +46,15 @@ export const en: Dictionary = {
     download: 'Download CV',
     downloadIn: { es: 'Download CV (in Spanish)', en: 'Download CV' },
     fileLabel: { es: 'Spanish (PDF)', en: 'English (PDF)' },
+  },
+  metrics: {
+    title: 'In numbers',
+    items: [
+      { value: '1,079', label: 'tests in CI' },
+      { value: '72', label: 'pharmacies in a public service' },
+      { value: '6', label: 'people operate Estación Primera every day' },
+      { value: '110+', label: 'students trained' },
+    ],
   },
   agent: {
     title: 'Ask my agent',
@@ -86,9 +97,9 @@ export const en: Dictionary = {
     less: 'show less',
     caseStudy: 'Case study',
     caseLabel: (title) => `Case study: ${title}`,
-    repoLabel: (title, label) => `${label}: ${title} repository`,
+    repoOf: (title) => `: ${title} repository`,
     demoLabel: (title) => `${title} demo`,
-    starsLabel: (count) => `${count} stars`,
+    starsLabel: (count) => `, ${count} stars`,
     basedOn: 'Based on',
     license: (name) => `${name} license`,
     private: 'Private',

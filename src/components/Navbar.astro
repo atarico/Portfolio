@@ -176,7 +176,10 @@ const navSectionIds = links.map(({ href }) => href.slice(1));
 
   // Cerrar con Escape
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && open) closeMenu();
+    if (e.key !== 'Escape' || !open) return;
+    closeMenu();
+    // El link enfocado acaba de ocultarse: el foco vuelve al botón que abrió el menú.
+    toggle.focus();
   });
 
   /* ────────────────────────────────────────────────

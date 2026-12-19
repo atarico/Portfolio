@@ -34,13 +34,17 @@ const ICON_EXTERNAL = 'M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 
       target="_blank"
       rel="noopener noreferrer"
       class="card-link"
-      aria-label={[t.repoLabel(title, label), starsOf && t.starsLabel(stars[starsOf])].filter(Boolean).join(', ')}
     >
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d={ICON_GITHUB} />
       </svg>
-      {label}
-      {starsOf && <span class="card-stars">★ {stars[starsOf]}</span>}
+      <span>{label}<span class="sr-only">{t.repoOf(title)}</span></span>
+      {starsOf && (
+        <>
+          <span class="card-stars" aria-hidden="true">★ {stars[starsOf]}</span>
+          <span class="sr-only">{t.starsLabel(stars[starsOf])}</span>
+        </>
+      )}
     </a>
   ))}
   {project.demo && (

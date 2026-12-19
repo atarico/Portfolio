@@ -24,7 +24,7 @@ const t = getTexts(locale).lang;
         lang={code}
         data-lang={code}
         class="lang-link"
-        aria-label={t.names[code]}
+        aria-label={`${code.toUpperCase()}: ${t.names[code]}`}
         aria-current={code === locale ? 'true' : undefined}
       >
         {code.toUpperCase()}

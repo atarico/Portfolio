@@ -6,7 +6,7 @@ import jetbrainsMono400Url from '@fontsource/jetbrains-mono/files/jetbrains-mono
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
-import { yearsOfExperience } from '../config/site';
+import { contact, yearsOfExperience } from '../config/site';
 import { defaultLocale, getTexts, locales, toLocale, type Localized } from '../i18n';
 
 interface Props {
@@ -28,13 +28,37 @@ const {
   navbar      = true,
   title       = t.meta.title,
   description = t.meta.description(yearsOfExperience),
-  ogImage     = '/og-image.png',
+  ogImage     = '/og-agustin-tarico.png',
 } = Astro.props;
 
 const absolute = (path: string) => new URL(path, Astro.site);
 
 const canonicalURL = absolute(alternates[locale]);
 const ogImageURL   = absolute(ogImage);
+
+// Quién es el sitio, para buscadores. El mismo @id en todas las páginas: es una sola
+// persona, no una por URL.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': absolute('/#person').href,
+  name: 'Agustín Tarico',
+  jobTitle: t.meta.jobTitle,
+  description: t.meta.description(yearsOfExperience),
+  url: absolute('/').href,
+  image: ogImageURL.href,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'San Nicolás',
+    addressRegion: 'Buenos Aires',
+    addressCountry: 'AR',
+  },
+  knowsLanguage: ['es', 'en'],
+  sameAs: [contact.linkedinUrl, contact.githubUrl],
+};
+
+// `<` escapado: un texto con `</script>` cerraría el bloque antes de tiempo.
+const personJson = JSON.stringify(person).replaceAll('<', '\\u003c');
 ---
 
 <!doctype html>
@@ -74,6 +98,9 @@ const ogImageURL   = absolute(ogImage);
     <meta property="og:title"       content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image"       content={ogImageURL} />
+    <meta property="og:image:width"  content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt"    content={t.meta.ogImageAlt} />
     <meta property="og:locale"      content={t.meta.ogLocale} />
     {locales.filter((code) => code !== locale).map((code) => (
       <meta property="og:locale:alternate" content={getTexts(code).meta.ogLocale} />
@@ -85,6 +112,10 @@ const ogImageURL   = absolute(ogImage);
     <meta name="twitter:title"       content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image"       content={ogImageURL} />
+    <meta name="twitter:image:alt"   content={t.meta.ogImageAlt} />
+
+    <!-- Bloque de datos, no se ejecuta: el script-src del CSP no lo alcanza -->
+    <script is:inline type="application/ld+json" set:html={personJson} />
 
     <!-- Favicon -->
     <!-- .ico con sizes para navegadores viejos; el SVG lo eligen los que lo soportan -->
