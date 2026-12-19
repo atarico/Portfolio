@@ -1,4 +1,5 @@
 import type { Localized } from '../i18n';
+import type { StarredRepo } from '../lib/github-stars';
 import type { CaseSlug } from './cases';
 
 export interface Experience {
@@ -7,6 +8,8 @@ export interface Experience {
   period: Localized;
   description: Localized;
   tech: string[];
+  /** Repos cuyas estrellas se suman en el `{stars}` de la descripción. */
+  starsFrom?: StarredRepo[];
   /** Caso de estudio con el detalle, para no repetirlo acá. */
   caseStudy?: CaseSlug;
   highlight?: boolean;
@@ -57,9 +60,10 @@ export const experience: Experience[] = [
     },
     period: { es: '03/2024 – 02/2026', en: '03/2024 – 02/2026' },
     description: {
-      es: 'Formé a más de 30 estudiantes por cohorte en desarrollo web y backend, diseñando el plan de estudios, los proyectos y la evaluación de 4 materias correlativas. Construí las herramientas de la cátedra y publiqué el material en repositorios abiertos con 78 estrellas en GitHub.',
-      en: 'Taught 30+ students per cohort web and backend development, designing the syllabus, projects and assessment for 4 consecutive courses. Built the course tooling and published the material in open repositories with 78 GitHub stars.',
+      es: 'Formé a más de 30 estudiantes por cohorte en desarrollo web y backend, diseñando el plan de estudios, los proyectos y la evaluación de 4 materias correlativas. Construí las herramientas de la cátedra y publiqué el material en repositorios abiertos con {stars} estrellas en GitHub.',
+      en: 'Taught 30+ students per cohort web and backend development, designing the syllabus, projects and assessment for 4 consecutive courses. Built the course tooling and published the material in open repositories with {stars} GitHub stars.',
     },
+    starsFrom: ['UTN-programacion3', 'UNT-programacion4', 'UTN-TUP-POO'],
     tech: ['C#', 'ASP.NET Core', 'JavaScript', 'React', 'Node.js', 'MongoDB'],
   },
   {

@@ -88,6 +88,9 @@ export const en: Dictionary = {
     caseLabel: (title) => `Case study: ${title}`,
     repoLabel: (title, label) => `${label}: ${title} repository`,
     demoLabel: (title) => `${title} demo`,
+    starsLabel: (count) => `${count} stars`,
+    basedOn: 'Based on',
+    license: (name) => `${name} license`,
     private: 'Private',
   },
   caseStudy: {

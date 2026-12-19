@@ -1,6 +1,7 @@
 import type { ImageMetadata } from 'astro';
 
 import type { Localized } from '../i18n';
+import type { StarredRepo } from '../lib/github-stars';
 import type { CaseSlug } from './cases';
 import csvPipelineImg from '../assets/projects/csv-pipeline.png';
 import portfolioAgentImg from '../assets/projects/portfolio-agent.png';
@@ -14,8 +15,10 @@ export interface Project {
   description: Localized;
   tech: (string | Localized)[];
   /** Repos públicos. Vacío si el código es privado: nunca se linkea un repo privado. */
-  repos: { url: string; label?: string }[];
+  repos: { url: string; label?: string; /** Muestra sus estrellas. */ starsOf?: StarredRepo }[];
   demo: string | null;
+  /** Crédito al proyecto original. Va aparte para que nunca quede detrás de "ver más". */
+  basedOn?: { name: string; url: string; license: string };
   /** Página del caso de estudio (src/data/cases.ts). */
   caseStudy?: CaseSlug;
   featured: boolean;
@@ -130,6 +133,38 @@ export const projects: Project[] = [
     tech: ['Astro', 'React', 'Leaflet', 'SEO', 'Vercel'],
     repos: [],
     demo: 'https://farmaciasdeturnosn.com/',
+    featured: false,
+  },
+  {
+    title: 'gh-wrapped',
+    status: 'prod',
+    description: {
+      es: 'Tu año en GitHub contado como una historia de pantallas que se reproduce sola. Se comparte una pantalla como imagen (PNG de 1080×1920) o la historia entera como video MP4 generado en el navegador. Se entra con GitHub sin dar permisos, porque lee solo datos públicos; todas las métricas son de cálculo propio, sin modelos, y se guardan en Postgres. Está en 5 idiomas.',
+      en: 'Your year on GitHub told as a story of screens that plays on its own. Share a single screen as an image (1080×1920 PNG) or the whole story as an MP4 video encoded in the browser. You sign in with GitHub without granting permissions, because it reads public data only; every metric is computed by its own code, with no models, and stored in Postgres. Available in 5 languages.',
+    },
+    tech: ['TypeScript', 'PostgreSQL'],
+    repos: [{ url: 'https://github.com/atarico/gh-wrapped', starsOf: 'gh-wrapped' }],
+    demo: 'https://gh-wrap.vercel.app',
+    basedOn: {
+      name: 'camilocbarrera/git2026',
+      url: 'https://github.com/camilocbarrera/git2026',
+      license: 'MIT',
+    },
+    featured: false,
+  },
+  {
+    title: { es: 'Dock Glass (GNOME y KDE)', en: 'Dock Glass (GNOME and KDE)' },
+    status: 'oss',
+    description: {
+      es: 'Un dock como el de macOS para Linux: pastilla de vidrio, íconos que se magnifican bajo el puntero y un rebote al abrir cada aplicación. Es una extensión de GNOME Shell y tiene su versión para KDE Plasma 6, escrita en QML.',
+      en: 'A macOS-like dock for Linux: a glass pill, icons that magnify under the pointer and a bounce when each app launches. It is a GNOME Shell extension with its own version for KDE Plasma 6, written in QML.',
+    },
+    tech: ['GNOME Shell', 'KDE Plasma 6', 'JavaScript', 'QML'],
+    repos: [
+      { url: 'https://github.com/atarico/dock-glass', label: 'GNOME', starsOf: 'dock-glass' },
+      { url: 'https://github.com/atarico/dock-glass-kde', label: 'KDE' },
+    ],
+    demo: null,
     featured: false,
   },
   {

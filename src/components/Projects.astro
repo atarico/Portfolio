@@ -134,6 +134,14 @@ const t = texts.projects;
               <span class="more-label">{t.more}</span>
             </button>
 
+            {project.basedOn && (
+              <p class="card-credit">
+                {t.basedOn}{' '}
+                <a href={project.basedOn.url} target="_blank" rel="noopener noreferrer">{project.basedOn.name}</a>
+                {' '}({t.license(project.basedOn.license)})
+              </p>
+            )}
+
             <ul class="card-tags" aria-label={texts.common.technologies}>
               {project.tech.map((tech) => (
                 <li class="tag">{pick(tech, locale)}</li>
@@ -685,6 +693,25 @@ const t = texts.projects;
 
   .more-prefix {
     opacity: 0.6;
+  }
+
+  /* ── Crédito al proyecto original ── */
+  .card-credit {
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .card-credit a {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--border-accent);
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+
+  .card-credit a:hover {
+    color: var(--text-accent);
   }
 
   /* ── Tech tags ── */

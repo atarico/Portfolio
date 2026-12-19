@@ -1,12 +1,17 @@
 ---
 import { caseStudies } from '../data/cases';
-import { experience } from '../data/experience';
+import { experience, type Experience } from '../data/experience';
 import { getTexts, toLocale } from '../i18n';
 import { routes } from '../i18n/routes';
+import { getStars } from '../lib/github-stars';
 
 const locale = toLocale(Astro.currentLocale);
 const texts = getTexts(locale);
 const t = texts.experience;
+
+const stars = await getStars();
+const describe = ({ description, starsFrom = [] }: Experience) =>
+  description[locale].replace('{stars}', String(starsFrom.reduce((sum, repo) => sum + stars[repo], 0)));
 
 // Hash corto simulado a partir del índice, para el look de "git log"
 const fakeHashes = ['a3f9c12', 'e81b047', 'c502fd9', '7d3ae61', '1b6c8e4'];
@@ -61,7 +66,7 @@ const fakeHashes = ['a3f9c12', 'e81b047', 'c502fd9', '7d3ae61', '1b6c8e4'];
             </p>
 
             <!-- Descripción -->
-            <p class="commit-description">{job.description[locale]}</p>
+            <p class="commit-description">{describe(job)}</p>
 
             {job.caseStudy && (
               <a class="commit-case" href={routes[job.caseStudy][locale]}>

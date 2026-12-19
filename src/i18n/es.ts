@@ -86,6 +86,9 @@ export const es = {
     caseLabel: (title: string) => `Ver caso de estudio: ${title}`,
     repoLabel: (title: string, label: string) => `${label}: repositorio de ${title}`,
     demoLabel: (title: string) => `Demo de ${title}`,
+    starsLabel: (count: number) => `${count} estrellas`,
+    basedOn: 'Basado en',
+    license: (name: string) => `licencia ${name}`,
     private: 'Privado',
   },
   caseStudy: {
