@@ -38,6 +38,11 @@ export const es = {
     projects: 'Ver proyectos',
     contact: 'Contactame',
   },
+  cv: {
+    download: 'Descargar CV',
+    downloadIn: { es: 'Descargar CV', en: 'Descargar CV (en inglés)' },
+    fileLabel: { es: 'Español (PDF)', en: 'Inglés (PDF)' },
+  },
   agent: {
     title: 'Preguntale a mi agente',
     command: 'ask --about atarico',

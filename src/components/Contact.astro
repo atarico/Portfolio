@@ -1,17 +1,19 @@
 ---
 import Icon from './Icon.astro';
+import { cvFiles } from '../config/cv';
 import { contact } from '../config/site';
 import { getTexts, toLocale } from '../i18n';
 
-const t = getTexts(toLocale(Astro.currentLocale)).contact;
+const { contact: t, cv: cvTexts } = getTexts(toLocale(Astro.currentLocale));
 
-type IconName = 'email' | 'github' | 'linkedin' | 'whatsapp';
+type IconName = 'email' | 'github' | 'linkedin' | 'whatsapp' | 'download';
 
 interface ContactLink {
   label:   string;
   value:   string;
   href:    string;
   iconKey: IconName;
+  download?: boolean;
 }
 
 const contactLinks: ContactLink[] = [
@@ -39,6 +41,13 @@ const contactLinks: ContactLink[] = [
     href:    contact.whatsappUrl,
     iconKey: 'whatsapp',
   },
+  ...cvFiles.map(({ locale, href }) => ({
+    label:   'cv',
+    value:   cvTexts.fileLabel[locale],
+    href,
+    iconKey: 'download' as const,
+    download: true,
+  })),
 ];
 ---
 
@@ -186,6 +195,8 @@ const contactLinks: ContactLink[] = [
                 class="info-link"
                 target={link.href.startsWith('http') ? '_blank' : undefined}
                 rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                download={link.download}
+                aria-label={link.download ? `${cvTexts.download}: ${link.value}` : undefined}
               >
                 <span class="info-prefix" aria-hidden="true"><Icon name={link.iconKey} /></span>
                 <span class="info-label">{link.label}</span>

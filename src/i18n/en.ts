@@ -40,6 +40,11 @@ export const en: Dictionary = {
     projects: 'See projects',
     contact: 'Contact me',
   },
+  cv: {
+    download: 'Download CV',
+    downloadIn: { es: 'Download CV (in Spanish)', en: 'Download CV' },
+    fileLabel: { es: 'Spanish (PDF)', en: 'English (PDF)' },
+  },
   agent: {
     title: 'Ask my agent',
     command: 'ask --about atarico',

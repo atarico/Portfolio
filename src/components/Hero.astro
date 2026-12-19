@@ -1,20 +1,32 @@
 ---
+import type { ComponentProps } from 'astro/types';
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import portrait from '../assets/agustin-tarico.png';
+import { cvFor } from '../config/cv';
 import { contact, yearsOfExperience } from '../config/site';
 import { getTexts, toLocale } from '../i18n';
 
-const t = getTexts(toLocale(Astro.currentLocale)).hero;
+const locale = toLocale(Astro.currentLocale);
+const { hero: t, cv: cvTexts } = getTexts(locale);
+const cv = cvFor(locale);
 
-// Todo el hero cierra en pills. Las dos primeras son las acciones de la página y
-// apuntan a secciones propias, así que no llevan target/rel de link externo.
+// Todo el hero cierra en pills. Las acciones de la página van primero; solo las redes
+// son links externos, así que solo ellas llevan target/rel.
 const actions = [
-  { name: 'folder',   label: t.projects, href: '#projects',          external: false, primary: true  },
-  { name: 'email',    label: t.contact,  href: '#contact',           external: false, primary: false },
-  { name: 'linkedin', label: 'LinkedIn', href: contact.linkedinUrl, external: true,  primary: false },
-  { name: 'github',   label: 'GitHub',   href: contact.githubUrl,   external: true,  primary: false },
-] as const;
+  { icon: 'folder',   label: t.projects, href: '#projects', primary: true },
+  ...(cv ? [{ icon: 'download', label: cvTexts.downloadIn[cv.locale], href: cv.href, download: true } as const] : []),
+  { icon: 'email',    label: t.contact,  href: '#contact' },
+  { icon: 'linkedin', label: 'LinkedIn', href: contact.linkedinUrl, external: true },
+  { icon: 'github',   label: 'GitHub',   href: contact.githubUrl,   external: true },
+] satisfies {
+  icon: ComponentProps<typeof Icon>['name'];
+  label: string;
+  href: string;
+  primary?: boolean;
+  external?: boolean;
+  download?: boolean;
+}[];
 ---
 
 <section id="hero" class="hero-section">
@@ -65,14 +77,15 @@ const actions = [
 
     <!-- Acciones + redes, todo en pills -->
     <div class="hero-item hero-socials" style="animation-delay: 780ms">
-      {actions.map(({ name, label, href, external, primary }) => (
+      {actions.map(({ icon, label, href, primary, external, download }) => (
         <a
           href={href}
           class={`social-pill${primary ? ' social-pill--primary' : ''}`}
           target={external ? '_blank' : undefined}
           rel={external ? 'noopener noreferrer' : undefined}
+          download={download}
         >
-          <Icon name={name} />
+          <Icon name={icon} />
           {label}
         </a>
       ))}
