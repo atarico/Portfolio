@@ -45,4 +45,12 @@ const t = getTexts(locale).common;
   .back-hint {
     color: var(--text-muted);
   }
+
+  /* En 375px entra en una línea junto al selector de idioma. */
+  @media (max-width: 480px) {
+    .back-link {
+      padding-inline: 0.85rem;
+      font-size: 0.78rem;
+    }
+  }
 </style>

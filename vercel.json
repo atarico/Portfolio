@@ -88,6 +88,50 @@
       ],
       "destination": "/en/privacy/",
       "permanent": false
+    },
+    {
+      "source": "/proyectos/:slug",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "lang",
+          "value": "en"
+        }
+      ],
+      "destination": "/en/projects/:slug/",
+      "permanent": false
+    },
+    {
+      "source": "/proyectos/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language"
+        }
+      ],
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "lang"
+        },
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "(es|ES).*"
+        },
+        {
+          "type": "header",
+          "key": "referer",
+          "value": "https://portfolio-[^/]*vercel\\.app/.*"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawl|spider|externalhit|WhatsApp|Lighthouse).*"
+        }
+      ],
+      "destination": "/en/projects/:slug/",
+      "permanent": false
     }
   ],
   "headers": [

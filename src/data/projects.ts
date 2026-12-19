@@ -1,6 +1,7 @@
 import type { ImageMetadata } from 'astro';
 
 import type { Localized } from '../i18n';
+import type { CaseSlug } from './cases';
 import csvPipelineImg from '../assets/projects/csv-pipeline.png';
 import portfolioAgentImg from '../assets/projects/portfolio-agent.png';
 import skillsInspectorImg from '../assets/projects/skills-inspector.png';
@@ -12,8 +13,11 @@ export interface Project {
   status: 'prod' | 'dev' | 'oss';
   description: Localized;
   tech: (string | Localized)[];
-  github: string | null;
+  /** Repos públicos. Vacío si el código es privado: nunca se linkea un repo privado. */
+  repos: { url: string; label?: string }[];
   demo: string | null;
+  /** Página del caso de estudio (src/data/cases.ts). */
+  caseStudy?: CaseSlug;
   featured: boolean;
   /** Captura del proyecto. Solo se muestra en los destacados. */
   image?: ImageMetadata;
@@ -31,8 +35,9 @@ export const projects: Project[] = [
       en: "AI agent that answers questions about a GitHub profile and its owner's CV by reading the repositories live through its own MCP server (HTTP and stdio), and shows every tool it calls. The model is a fallback chain (Groq, Gemini and Claude Haiku as a last resort) that hands the same step to the next model on a 429, a 503 or a delay, instead of failing in front of the visitor. Endpoints with per-IP rate limiting and Zod validation, covered by 137 tests that run offline.",
     },
     tech: ['Next.js 16', 'TypeScript', 'Vercel AI SDK', 'MCP', 'Zod', 'Vitest'],
-    github: 'https://github.com/atarico/portfolio-agent',
+    repos: [{ url: 'https://github.com/atarico/portfolio-agent' }],
     demo: 'https://portfolio-agent-atarico.vercel.app',
+    caseStudy: 'portfolio-agent',
     featured: true,
     image: portfolioAgentImg,
     imageAlt: {
@@ -48,8 +53,9 @@ export const projects: Project[] = [
       en: "Appointment management SaaS monetized with Mercado Pago subscriptions (webhook in production), per-plan limits and a superadmin panel. Each tenant's data is isolated in the database with Row-Level Security across 26 versioned migrations; PostgreSQL advisory locks eliminate double booking. Hexagonal architecture with 1,079 tests in CI.",
     },
     tech: ['Next.js 16', 'React 19', 'TypeScript', 'Supabase', 'PostgreSQL', 'Vitest'],
-    github: 'https://github.com/atarico/turnos-multi-tenant',
+    repos: [{ url: 'https://github.com/atarico/turnos-multi-tenant' }],
     demo: 'https://multi-turnos.vercel.app',
+    caseStudy: 'turnos-multi-tenant',
     featured: true,
     image: turnosImg,
     imageAlt: {
@@ -68,8 +74,9 @@ export const projects: Project[] = [
       en: 'Management platform for the Estación Primera cultural center, built at Kreva Estudio and taken to production in 2 months: events, ticketing with artist revenue split, bar point of sale and per-event settlement, with RBAC for 3 roles and a browser-isolated demo environment.',
     },
     tech: ['Next.js 16', 'React 19', 'TypeScript', 'Supabase'],
-    github: null,
+    repos: [],
     demo: 'https://ep-cantina-entradas.vercel.app/',
+    caseStudy: 'estacion-primera',
     featured: true,
     // TODO: captura de la plataforma. Falta que Agustín la pase; mientras tanto la card
     // va sin imagen.
@@ -82,7 +89,7 @@ export const projects: Project[] = [
       en: 'Asynchronous CSV ingestion pipeline: the API stores the file in S3, records the upload in PostgreSQL and publishes a message to SQS; a separate worker validates each row, saves the valid ones in batches and reports errors row by row while the frontend shows the progress. Retries with backoff and a dead-letter queue (DLQ). Backend with DDD, Clean Architecture and CQRS, errors modeled with Either and local infrastructure with Docker Compose and LocalStack.',
     },
     tech: ['Next.js 16', 'Fastify', 'TypeScript', 'PostgreSQL', 'AWS S3 + SQS', 'Docker'],
-    github: 'https://github.com/atarico/csv-ingestion-pipeline',
+    repos: [{ url: 'https://github.com/atarico/csv-ingestion-pipeline' }],
     demo: null,
     featured: true,
     image: csvPipelineImg,
@@ -104,7 +111,7 @@ export const projects: Project[] = [
       { es: 'Seguridad', en: 'Security' },
       'CLI',
     ],
-    github: 'https://github.com/atarico/skills-inspector',
+    repos: [{ url: 'https://github.com/atarico/skills-inspector' }],
     demo: null,
     featured: true,
     image: skillsInspectorImg,
@@ -121,7 +128,7 @@ export const projects: Project[] = [
       en: 'Free public service that brings together 72 pharmacies and 12 on-call rotations, previously scattered across posters and social media, with a geolocation map and automatic calculation of the current shift. Ranked above the pre-existing site in 3 of 4 measured local searches thanks to technical SEO and structured data.',
     },
     tech: ['Astro', 'React', 'Leaflet', 'SEO', 'Vercel'],
-    github: null,
+    repos: [],
     demo: 'https://farmaciasdeturnosn.com/',
     featured: false,
   },
@@ -133,7 +140,7 @@ export const projects: Project[] = [
       en: "Open source skill for Claude that audits a CV like a recruiter, rewrites it ready for ATS, searches for openings on the job boards the person uses, applies on their behalf, aligns LinkedIn and sorts the replies in the inbox. It works for any industry and never makes the decisions that belong to the user. Version 0.4.0.",
     },
     tech: ['Claude Code', { es: 'Agentes de IA', en: 'AI agents' }, 'Skills', 'Markdown'],
-    github: 'https://github.com/atarico/fix-cv-find-job-skill',
+    repos: [{ url: 'https://github.com/atarico/fix-cv-find-job-skill' }],
     demo: null,
     featured: false,
   },
@@ -145,7 +152,7 @@ export const projects: Project[] = [
       en: "Multi-tenant WhatsApp bot that replies on its own, tells customers whether they have an appointment and guides them to book one, using the business's Google Calendar as the single source of truth. One deployment serves several businesses and a local simulator reproduces the exact payload of Meta's Cloud API. 64 tests.",
     },
     tech: ['Python', 'FastAPI', 'Docker', 'Google Calendar API', 'WhatsApp Cloud API'],
-    github: 'https://github.com/atarico/bot-turnos',
+    repos: [{ url: 'https://github.com/atarico/bot-turnos' }],
     demo: null,
     featured: false,
   },
@@ -157,7 +164,7 @@ export const projects: Project[] = [
       en: "Online catalog for small shops with WhatsApp ordering, an alternative to Tienda Nube or Mercado Libre's commission, with an operating cost of USD 0 to 1 per month. Static storefront on S3 + CloudFront, infrastructure in Terraform and an event-driven indexing pipeline (Lambda, SQS, DLQ), with hexagonal architecture and 209 tests.",
     },
     tech: ['TypeScript', 'AWS', 'Terraform', 'Astro', 'React', 'Algolia', 'Sanity'],
-    github: 'https://github.com/atarico/vidriera',
+    repos: [{ url: 'https://github.com/atarico/vidriera' }],
     demo: null,
     featured: false,
   },

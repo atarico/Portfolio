@@ -1,6 +1,8 @@
 ---
+import { caseStudies } from '../data/cases';
 import { experience } from '../data/experience';
 import { getTexts, toLocale } from '../i18n';
+import { routes } from '../i18n/routes';
 
 const locale = toLocale(Astro.currentLocale);
 const texts = getTexts(locale);
@@ -60,6 +62,12 @@ const fakeHashes = ['a3f9c12', 'e81b047', 'c502fd9', '7d3ae61', '1b6c8e4'];
 
             <!-- Descripción -->
             <p class="commit-description">{job.description[locale]}</p>
+
+            {job.caseStudy && (
+              <a class="commit-case" href={routes[job.caseStudy][locale]}>
+                {t.readCase(caseStudies[job.caseStudy].title)} <span aria-hidden="true">→</span>
+              </a>
+            )}
 
             <!-- Tech tags -->
             <ul class="commit-tags" aria-label={texts.common.technologies}>
@@ -292,6 +300,20 @@ const fakeHashes = ['a3f9c12', 'e81b047', 'c502fd9', '7d3ae61', '1b6c8e4'];
     color: var(--text-muted);
     line-height: 1.8;
     max-width: 52rem;
+  }
+
+  .commit-case {
+    align-self: flex-start;
+    font-size: 0.9rem;
+    color: var(--text-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--border-accent);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.2s ease;
+  }
+
+  .commit-case:hover {
+    text-decoration-color: var(--text-accent);
   }
 
   /* Tags */

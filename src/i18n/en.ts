@@ -10,7 +10,7 @@ export const en: Dictionary = {
   },
   common: {
     skipLink: 'Skip to content',
-    backHome: '// back to the portfolio',
+    backHome: '// back to portfolio',
     technologies: 'Technologies',
   },
   lang: {
@@ -74,7 +74,7 @@ export const en: Dictionary = {
   experience: {
     title: 'Experience',
     listLabel: 'Work history',
-    hashLabel: 'Commit hash',
+    readCase: (title) => `Read the ${title} case study`,
   },
   projects: {
     title: 'Projects',
@@ -84,9 +84,25 @@ export const en: Dictionary = {
     status: { prod: 'Production', dev: 'In development', oss: 'Open source' },
     more: 'show more',
     less: 'show less',
-    repoLabel: (title) => `${title} repository on GitHub`,
+    caseStudy: 'Case study',
+    caseLabel: (title) => `Case study: ${title}`,
+    repoLabel: (title, label) => `${label}: ${title} repository`,
     demoLabel: (title) => `${title} demo`,
     private: 'Private',
+  },
+  caseStudy: {
+    metaTitle: (title) => `${title}: case study | Agustín Tarico`,
+    command: (slug) => `cat projects/${slug}.md`,
+    problem: 'Problem',
+    work: 'What I did',
+    decisions: 'Technical decisions',
+    results: 'Result',
+    shots: 'Screenshots',
+    stack: 'Stack',
+    demo: 'Open the demo',
+    repo: 'See the code',
+    privateRepo: 'The code is private.',
+    more: 'More case studies',
   },
   about: {
     title: 'About',

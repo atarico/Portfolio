@@ -1,0 +1,10 @@
+---
+import CaseStudyPage from '../../../components/CaseStudyPage.astro';
+import { caseSlugs, type CaseSlug } from '../../../data/cases';
+
+export const getStaticPaths = () => caseSlugs.map((slug) => ({ params: { slug } }));
+
+const slug = Astro.params.slug as CaseSlug;
+---
+
+<CaseStudyPage slug={slug} />

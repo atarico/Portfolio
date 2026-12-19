@@ -1,4 +1,5 @@
 import type { Localized } from '../i18n';
+import type { CaseSlug } from './cases';
 
 export interface Experience {
   role: Localized;
@@ -6,6 +7,8 @@ export interface Experience {
   period: Localized;
   description: Localized;
   tech: string[];
+  /** Caso de estudio con el detalle, para no repetirlo acá. */
+  caseStudy?: CaseSlug;
   highlight?: boolean;
 }
 
@@ -21,9 +24,10 @@ export const experience: Experience[] = [
     company: { es: 'Kreva Estudio', en: 'Kreva Estudio' },
     period: { es: '02/2026 – actualidad', en: '02/2026 – present' },
     description: {
-      es: 'Puse en producción en 2 meses la plataforma de gestión del centro cultural Estación Primera (eventos, entradas con reparto por artista, punto de venta de barra y liquidación por evento), con RBAC para 3 roles. Auditoría de seguridad de un sitio WooCommerce (87 hallazgos, 4 críticos) convertida en un plan de migración a medida.',
-      en: 'Took the management platform of the Estación Primera cultural center to production in 2 months (events, ticketing with artist revenue split, bar point of sale and per-event settlement), with RBAC for 3 roles. Security audit of a WooCommerce site (87 issues, 4 of them critical) turned into a custom migration plan.',
+      es: 'Puse en producción en 2 meses la plataforma de gestión de Estación Primera y convertí la auditoría de seguridad de un sitio WooCommerce (87 hallazgos, 4 críticos) en un plan de migración a medida.',
+      en: 'Took the Estación Primera management platform to production in 2 months and turned the security audit of a WooCommerce site (87 issues, 4 of them critical) into a custom migration plan.',
     },
+    caseStudy: 'estacion-primera',
     tech: ['Next.js', 'React', 'TypeScript', 'Supabase', 'NestJS', 'Prisma'],
   },
   {
