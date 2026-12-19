@@ -1,5 +1,10 @@
 ---
 import { experience } from '../data/experience';
+import { getTexts, toLocale } from '../i18n';
+
+const locale = toLocale(Astro.currentLocale);
+const texts = getTexts(locale);
+const t = texts.experience;
 
 // Hash corto simulado a partir del índice, para el look de "git log"
 const fakeHashes = ['a3f9c12', 'e81b047', 'c502fd9', '7d3ae61', '1b6c8e4'];
@@ -8,7 +13,7 @@ const fakeHashes = ['a3f9c12', 'e81b047', 'c502fd9', '7d3ae61', '1b6c8e4'];
 <section id="experience" class="exp-section" aria-labelledby="experience-title">
   <div class="exp-inner">
 
-    <h2 id="experience-title" class="sr-only">Experiencia</h2>
+    <h2 id="experience-title" class="sr-only">{t.title}</h2>
 
     <!-- ── Título terminal ── -->
     <header class="exp-header reveal">
@@ -23,7 +28,7 @@ const fakeHashes = ['a3f9c12', 'e81b047', 'c502fd9', '7d3ae61', '1b6c8e4'];
     </header>
 
     <!-- ── Timeline ── -->
-    <ol class="timeline" aria-label="Historial de experiencia">
+    <ol class="timeline" aria-label={t.listLabel}>
       {experience.map((job, i) => (
         <li
           class={`timeline-item reveal${job.highlight ? ' is-highlight' : ''}`}
@@ -38,31 +43,26 @@ const fakeHashes = ['a3f9c12', 'e81b047', 'c502fd9', '7d3ae61', '1b6c8e4'];
           <article class="commit-card">
             <!-- Hash + periodo -->
             <div class="commit-meta">
-              <span class="commit-hash" aria-label="Hash de commit">
+              <span class="commit-hash" aria-hidden="true">
                 {fakeHashes[i] ?? fakeHashes[0]}
               </span>
               <span class="commit-sep">·</span>
-              <time class="commit-period">{job.period}</time>
-              {job.highlight && (
-                <span class="highlight-badge" aria-label="Posición destacada">
-                  ★ destacado
-                </span>
-              )}
+              <time class="commit-period">{job.period[locale]}</time>
             </div>
 
             <!-- Rol -->
-            <h3 class="commit-role">{job.role}</h3>
+            <h3 class="commit-role">{job.role[locale]}</h3>
 
             <!-- Empresa -->
             <p class="commit-company">
-              <span class="company-arrow">&gt;&nbsp;</span>{job.company}
+              <span class="company-arrow">&gt;&nbsp;</span>{job.company[locale]}
             </p>
 
             <!-- Descripción -->
-            <p class="commit-description">{job.description}</p>
+            <p class="commit-description">{job.description[locale]}</p>
 
             <!-- Tech tags -->
-            <ul class="commit-tags" aria-label="Tecnologías">
+            <ul class="commit-tags" aria-label={texts.common.technologies}>
               {job.tech.map((t) => (
                 <li class="tag">{t}</li>
               ))}

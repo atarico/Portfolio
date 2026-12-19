@@ -1,8 +1,14 @@
 ---
+import { getTexts, toLocale } from '../i18n';
+import { routes } from '../i18n/routes';
+
 const year = new Date().getFullYear();
+const locale = toLocale(Astro.currentLocale);
+const t = getTexts(locale).footer;
+const privacyPath = routes.privacy[locale];
 
 // Según el build, la ruta puede llegar con o sin barra final.
-const isPrivacyPage = Astro.url.pathname.replace(/\/$/, '') === '/privacidad';
+const isPrivacyPage = Astro.url.pathname.replace(/\/$/, '') === privacyPath.replace(/\/$/, '');
 ---
 
 <footer class="border-t border-[var(--border-accent)] py-10 mt-20">
@@ -11,17 +17,17 @@ const isPrivacyPage = Astro.url.pathname.replace(/\/$/, '') === '/privacidad';
     <!-- Copyright -->
     <p>
       <span class="text-accent opacity-50" style="font-size: 0.95rem">&copy;</span>{' '}
-      {year} <span class="text-accent">Agustín Tarico</span>. Todos los derechos reservados.
+      {year} <span class="text-accent">Agustín Tarico</span>. {t.rights}
     </p>
 
     <!-- Política de privacidad -->
     <a
-      href="/privacidad"
+      href={privacyPath}
       class="hover:text-accent transition-colors duration-200"
       aria-current={isPrivacyPage ? 'page' : undefined}
     >
       <span class="text-accent opacity-50">&gt;</span>{' '}
-      Política de privacidad
+      {t.privacy}
     </a>
 
     <!-- Built with -->

@@ -1,7 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 
-import { projects, type Project } from '../data/projects';
+import { projects } from '../data/projects';
+import { getTexts, pick, toLocale } from '../i18n';
 
 // SVG paths como constantes para mantener el template limpio
 const ICON_GITHUB = 'M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z';
@@ -12,28 +13,31 @@ const ICON_EXTERNAL = 'M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 
 const highlighted = projects.filter((p) => p.featured);
 const secondary = projects.filter((p) => !p.featured);
 
-// Sufijo de clase por estado: arma `status-*` (punto) y `badge-*` (etiqueta)
-const statusKey: Record<Project['status'], string> = {
-  'Producción': 'prod',
-  'En desarrollo': 'dev',
-  'Open source': 'oss',
-};
+const locale = toLocale(Astro.currentLocale);
+const texts = getTexts(locale);
+const t = texts.projects;
 ---
 
-<section id="projects" class="projects-section" aria-labelledby="projects-title">
+<section
+  id="projects"
+  class="projects-section"
+  aria-labelledby="projects-title"
+  data-more={t.more}
+  data-less={t.less}
+>
   <div class="projects-inner">
 
-    <h2 id="projects-title" class="sr-only">Proyectos</h2>
+    <h2 id="projects-title" class="sr-only">{t.title}</h2>
 
     <!-- ── Título terminal ── -->
     <header class="projects-header reveal">
       <p class="section-label">
-        <span class="label-prefix">&gt;</span> ls ./proyectos
+        <span class="label-prefix">&gt;</span> {t.command}
       </p>
       <p class="section-meta">
         <span class="meta-count">{projects.length} entries</span>
         <span class="meta-sep">//</span>
-        <span>{highlighted.length} destacados</span>
+        <span>{t.featuredCount(highlighted.length)}</span>
       </p>
     </header>
 
@@ -44,14 +48,13 @@ const statusKey: Record<Project['status'], string> = {
           <header class="card-titlebar">
             <div class="card-titlebar-left">
               <span
-                class={`status-dot status-${statusKey[project.status]}`}
-                title={project.status}
-                aria-label={project.status}
+                class={`status-dot status-${project.status}`}
+                aria-hidden="true"
               />
-              <span class="card-title">{project.title}</span>
+              <span class="card-title">{pick(project.title, locale)}</span>
             </div>
-            <span class={`status-badge badge-${statusKey[project.status]}`}>
-              {project.status}
+            <span class={`status-badge badge-${project.status}`}>
+              {t.status[project.status]}
             </span>
           </header>
 
@@ -60,7 +63,7 @@ const statusKey: Record<Project['status'], string> = {
               <figure class="stack-shot">
                 <Image
                   src={project.image}
-                  alt={project.imageAlt ?? ''}
+                  alt={project.imageAlt?.[locale] ?? ''}
                   width={352}
                   densities={[1, 2]}
                   loading="lazy"
@@ -74,17 +77,17 @@ const statusKey: Record<Project['status'], string> = {
                    así el borde superior de .card-links cae justo en el borde
                    inferior de la imagen. -->
               <div class="stack-text-main">
-                <h3 class="stack-heading">{project.title}</h3>
-                <p class="card-description stack-description">{project.description}</p>
+                <h3 class="stack-heading">{pick(project.title, locale)}</h3>
+                <p class="card-description stack-description">{project.description[locale]}</p>
 
                 <button type="button" class="card-more" aria-expanded="false" hidden>
                   <span class="more-prefix">&gt;</span>
-                  <span class="more-label">ver mas</span>
+                  <span class="more-label">{t.more}</span>
                 </button>
 
-                <ul class="card-tags" aria-label="Tecnologías">
-                  {project.tech.map((t) => (
-                    <li class="tag">{t}</li>
+                <ul class="card-tags" aria-label={texts.common.technologies}>
+                  {project.tech.map((tech) => (
+                    <li class="tag">{pick(tech, locale)}</li>
                   ))}
                 </ul>
               </div>
@@ -96,7 +99,7 @@ const statusKey: Record<Project['status'], string> = {
                     target="_blank"
                     rel="noopener noreferrer"
                     class="card-link"
-                    aria-label={`Repositorio de ${project.title} en GitHub`}
+                    aria-label={t.repoLabel(pick(project.title, locale))}
                   >
                     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                       <path d={ICON_GITHUB} />
@@ -110,7 +113,7 @@ const statusKey: Record<Project['status'], string> = {
                     target="_blank"
                     rel="noopener noreferrer"
                     class="card-link card-link--demo"
-                    aria-label={`Demo de ${project.title}`}
+                    aria-label={t.demoLabel(pick(project.title, locale))}
                   >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d={ICON_EXTERNAL} />
@@ -119,12 +122,12 @@ const statusKey: Record<Project['status'], string> = {
                   </a>
                 )}
                 {!project.github && !project.demo && (
-                  <span class="card-link card-link--private" aria-label="Repositorio privado">
+                  <span class="card-link card-link--private">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                       <path d="M7 11V7a5 5 0 0110 0v4" />
                     </svg>
-                    Privado
+                    {t.private}
                   </span>
                 )}
               </footer>
@@ -137,7 +140,7 @@ const statusKey: Record<Project['status'], string> = {
     <!-- ── Resto de proyectos en grid ── -->
     <header class="projects-subheader reveal">
       <p class="section-label">
-        <span class="label-prefix">&gt;</span> ls ./otros-proyectos
+        <span class="label-prefix">&gt;</span> {t.otherCommand}
       </p>
     </header>
 
@@ -150,32 +153,31 @@ const statusKey: Record<Project['status'], string> = {
           <header class="card-titlebar">
             <div class="card-titlebar-left">
               <span
-                class={`status-dot status-${statusKey[project.status]}`}
-                title={project.status}
-                aria-label={project.status}
+                class={`status-dot status-${project.status}`}
+                aria-hidden="true"
               />
-              <span class="card-title">{project.title}</span>
+              <span class="card-title">{pick(project.title, locale)}</span>
             </div>
-            <span class={`status-badge badge-${statusKey[project.status]}`}>
-              {project.status}
+            <span class={`status-badge badge-${project.status}`}>
+              {t.status[project.status]}
             </span>
           </header>
 
           <div class="card-body">
             <!-- La descripción va completa en el HTML: el recorte es solo visual
                  y se aplica con CSS bajo html.js. Sin JS se lee entera. -->
-            <p class="card-description">{project.description}</p>
+            <p class="card-description">{project.description[locale]}</p>
 
             <!-- Oculto por defecto; el script lo muestra solo si el texto
                  realmente desborda el recorte. -->
             <button type="button" class="card-more" aria-expanded="false" hidden>
               <span class="more-prefix">&gt;</span>
-              <span class="more-label">ver mas</span>
+              <span class="more-label">{t.more}</span>
             </button>
 
-            <ul class="card-tags" aria-label="Tecnologías">
-              {project.tech.map((t) => (
-                <li class="tag">{t}</li>
+            <ul class="card-tags" aria-label={texts.common.technologies}>
+              {project.tech.map((tech) => (
+                <li class="tag">{pick(tech, locale)}</li>
               ))}
             </ul>
 
@@ -186,7 +188,7 @@ const statusKey: Record<Project['status'], string> = {
                   target="_blank"
                   rel="noopener noreferrer"
                   class="card-link"
-                  aria-label={`Repositorio de ${project.title} en GitHub`}
+                  aria-label={t.repoLabel(pick(project.title, locale))}
                 >
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d={ICON_GITHUB} />
@@ -200,7 +202,7 @@ const statusKey: Record<Project['status'], string> = {
                   target="_blank"
                   rel="noopener noreferrer"
                   class="card-link card-link--demo"
-                  aria-label={`Demo de ${project.title}`}
+                  aria-label={t.demoLabel(pick(project.title, locale))}
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d={ICON_EXTERNAL} />
@@ -209,12 +211,12 @@ const statusKey: Record<Project['status'], string> = {
                 </a>
               )}
               {!project.github && !project.demo && (
-                <span class="card-link card-link--private" aria-label="Repositorio privado">
+                <span class="card-link card-link--private">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                     <path d="M7 11V7a5 5 0 0110 0v4" />
                   </svg>
-                  Privado
+                  {t.private}
                 </span>
               )}
             </footer>
@@ -327,7 +329,8 @@ const statusKey: Record<Project['status'], string> = {
     updateStack();
   }
 
-  /* ── "ver mas": el botón solo aparece si la descripción desborda el recorte ── */
+  /* ── "ver más": el botón solo aparece si la descripción desborda el recorte ── */
+  const { more = '', less = '' } = document.getElementById('projects')?.dataset ?? {};
   const syncs: Array<() => void> = [];
 
   document.querySelectorAll<HTMLElement>('#projects .grid-card, #projects .stack-card').forEach((card) => {
@@ -346,7 +349,7 @@ const statusKey: Record<Project['status'], string> = {
     btn.addEventListener('click', () => {
       const expanded = card.classList.toggle('is-expanded');
       btn.setAttribute('aria-expanded', String(expanded));
-      label.textContent = expanded ? 'ver menos' : 'ver mas';
+      label.textContent = expanded ? less : more;
       // Al contraer hay que volver a medir: si hubo un resize mientras estaba
       // expandida, el guard de sync() lo salteó y el botón quedó con el estado
       // calculado para el ancho anterior.
@@ -721,7 +724,7 @@ const statusKey: Record<Project['status'], string> = {
     overflow: visible;
   }
 
-  /* ── Botón "ver mas" ── */
+  /* ── Botón "ver más" ── */
   .card-more {
     align-self: flex-start;
     display: inline-flex;

@@ -1,0 +1,144 @@
+---
+import BackLink from '../components/BackLink.astro';
+import PageBar from '../components/PageBar.astro';
+import { routes } from '../i18n/routes';
+import Layout from './Layout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  command: string;
+  updated: string;
+}
+
+const { title, description, heading, command, updated } = Astro.props;
+---
+
+<Layout title={title} description={description} alternates={routes.privacy} navbar={false}>
+  <article class="privacy">
+
+    <PageBar alternates={routes.privacy} />
+
+    <header class="privacy-header">
+      <p class="section-label" aria-hidden="true">
+        <span class="label-prefix">&gt;</span> {command}
+      </p>
+      <h1 class="privacy-title">{heading}</h1>
+      <p class="privacy-meta">
+        <span class="meta-sep">//</span> {updated}
+      </p>
+    </header>
+
+    <div class="privacy-body">
+      <slot />
+    </div>
+
+    <BackLink />
+
+  </article>
+</Layout>
+
+<style>
+  .privacy {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  /* ── Header ── */
+  .privacy-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .privacy-title {
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text-accent);
+    text-shadow: var(--glow-sm);
+  }
+
+  .privacy-meta {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  /* ── Cuerpo ── */
+  .privacy-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    font-size: 0.95rem;
+  }
+
+  .privacy-body :global(section) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .privacy-body :global(h2) {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-accent);
+    letter-spacing: 0.04em;
+  }
+
+  .privacy-body :global(p),
+  .privacy-body :global(li) {
+    color: var(--text-primary);
+    opacity: 0.85;
+  }
+
+  .privacy-body :global(ul) {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .privacy-body :global(li) {
+    padding-left: 1.25rem;
+    position: relative;
+  }
+
+  .privacy-body :global(li::before) {
+    content: '>';
+    position: absolute;
+    left: 0;
+    color: var(--text-accent);
+    opacity: 0.6;
+    font-weight: 700;
+  }
+
+  .privacy-body :global(strong) {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  .privacy-body :global(a) {
+    color: var(--text-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--border-accent);
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+    transition: text-decoration-color 0.2s ease;
+  }
+
+  .privacy-body :global(a:hover) {
+    text-decoration-color: var(--text-accent);
+  }
+
+  .privacy-body :global(.legal-notice) {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    padding-left: 1rem;
+    border-left: 2px solid var(--border-accent);
+  }
+</style>

@@ -1,7 +1,8 @@
 ---
 import { yearsOfExperience } from '../config/site';
+import { getTexts, toLocale } from '../i18n';
 
-const stack = ['TypeScript', 'React', 'Next.js', 'Node.js', 'PostgreSQL'];
+const t = getTexts(toLocale(Astro.currentLocale)).about;
 
 interface Stat {
   key: string;
@@ -9,19 +10,19 @@ interface Stat {
 }
 
 const stats: Stat[] = [
-  { key: 'ubicación',   value: 'San Nicolás, Buenos Aires' },
-  { key: 'rol_actual',  value: 'Full Stack Developer'     },
-  { key: 'experiencia', value: `${yearsOfExperience} años`    },
-  { key: 'stack',       value: stack                      },
-  { key: 'educación',   value: 'Ing. Sistemas (en curso)' },
-  { key: 'café_por_día', value: 3                         },
+  t.stats.location,
+  t.stats.role,
+  { key: t.stats.experience.key, value: t.stats.experience.value(yearsOfExperience) },
+  { key: t.stats.stack.key, value: ['TypeScript', 'React', 'Next.js', 'Node.js', 'PostgreSQL'] },
+  t.stats.education,
+  { key: t.stats.coffee.key, value: 3 },
 ];
 ---
 
 <section id="about" class="about-section" aria-labelledby="about-title">
   <div class="about-inner">
 
-    <h2 id="about-title" class="sr-only">Sobre mí</h2>
+    <h2 id="about-title" class="sr-only">{t.title}</h2>
 
     <!-- ── Título terminal ── -->
     <header class="about-header reveal">
@@ -36,27 +37,22 @@ const stats: Stat[] = [
       <!-- Columna izquierda: texto -->
       <div class="about-text reveal" style="transition-delay: 120ms">
 
-        <p class="about-paragraph">
-          Soy Full Stack Developer: construyo aplicaciones web con TypeScript,
-          React/Next.js, Node.js y PostgreSQL, y automatizo procesos con Python,
-          FastAPI, webhooks y GitHub Actions. Trabajo con IA usando agentes,
-          MCPs, skills, LLMs y RAG. Curso Ingeniería en Sistemas en la UTN,
-          donde fui profesor adjunto de Programación I a IV.
-        </p>
+        {t.paragraphs.map((paragraph) => <p class="about-paragraph">{paragraph}</p>)}
 
-        <p class="about-paragraph">
-          Puse en producción en 2 meses la plataforma de gestión de un centro
-          cultural, llevé un SaaS multi-tenant a suscripciones pagas con
-          aislamiento de datos por Row-Level Security y desplegué en AWS una
-          plataforma serverless con Terraform.
+        <!-- Idiomas -->
+        <h3 class="langs-title">{t.languages.title}</h3>
+        <p class="langs-command" aria-hidden="true">
+          <span class="langs-prompt">$</span> {t.languages.command}
         </p>
-
-        <p class="about-paragraph">
-          Trabajo con TDD y CI/CD, y convierto requerimientos de clientes no
-          técnicos en sistemas que se usan todos los días. Dar clases me entrenó
-          para explicar cosas complejas de manera simple. Lo que más disfruto es
-          llevar ideas a producción.
-        </p>
+        <ul class="langs-list">
+          {t.languages.items.map(({ name, level, note }) => (
+            <li class="langs-item">
+              <span class="langs-name">{name}</span>
+              <span class="langs-level">{level}</span>
+              {note && <span class="langs-note">{note}</span>}
+            </li>
+          ))}
+        </ul>
       </div>
 
       <!-- Columna derecha: ventana de terminal -->
@@ -198,8 +194,46 @@ const stats: Stat[] = [
     margin-bottom: 1.1rem;
   }
 
-  .about-paragraph:last-child {
-    margin-bottom: 0;
+  /* ── Idiomas ── */
+  .langs-title {
+    margin-top: 2rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .langs-command {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .langs-prompt {
+    color: var(--text-accent);
+  }
+
+  .langs-list {
+    list-style: none;
+    margin-top: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .langs-item {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 0 1rem;
+    padding-left: 0.9rem;
+    border-left: 2px solid var(--border-accent);
+  }
+
+  .langs-name  { color: var(--text-primary); }
+  .langs-level { color: var(--text-accent); }
+
+  .langs-note {
+    grid-column: 1 / -1;
+    font-size: 0.85rem;
+    color: var(--text-muted);
   }
 
   /* ── Ventana de terminal ── */

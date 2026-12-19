@@ -2,15 +2,18 @@
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import portrait from '../assets/agustin-tarico.png';
-import { yearsOfExperience } from '../config/site';
+import { contact, yearsOfExperience } from '../config/site';
+import { getTexts, toLocale } from '../i18n';
+
+const t = getTexts(toLocale(Astro.currentLocale)).hero;
 
 // Todo el hero cierra en pills. Las dos primeras son las acciones de la página y
 // apuntan a secciones propias, así que no llevan target/rel de link externo.
 const actions = [
-  { name: 'folder',   label: 'Ver proyectos', href: '#projects',                              external: false, primary: true  },
-  { name: 'email',    label: 'Contactame',    href: '#contact',                               external: false, primary: false },
-  { name: 'linkedin', label: 'LinkedIn',      href: 'https://linkedin.com/in/agustin-tarico', external: true,  primary: false },
-  { name: 'github',   label: 'GitHub',        href: 'https://github.com/atarico',             external: true,  primary: false },
+  { name: 'folder',   label: t.projects, href: '#projects',          external: false, primary: true  },
+  { name: 'email',    label: t.contact,  href: '#contact',           external: false, primary: false },
+  { name: 'linkedin', label: 'LinkedIn', href: contact.linkedinUrl, external: true,  primary: false },
+  { name: 'github',   label: 'GitHub',   href: contact.githubUrl,   external: true,  primary: false },
 ] as const;
 ---
 
@@ -28,7 +31,7 @@ const actions = [
 
     <!-- Saludo -->
     <p class="hero-item hero-greeting" style="animation-delay: 120ms">
-      <span class="greeting-arrow">&gt;&nbsp;</span>Hola, soy
+      <span class="greeting-arrow">&gt;&nbsp;</span>{t.greeting}
     </p>
 
     <!-- Nombre + foto: en mobile comparten fila y la foto queda centrada con el h1 -->
@@ -41,7 +44,7 @@ const actions = [
       <div class="hero-item hero-photo" style="animation-delay: 300ms">
         <Image
           src={portrait}
-          alt="Agustín Tarico sonriendo, con una remera negra con un mapa de subte de colores."
+          alt={t.photoAlt}
           widths={[200, 400, 600, 900]}
           sizes="(min-width: 768px) 14.5rem, 8.5rem"
           loading="eager"
@@ -52,15 +55,13 @@ const actions = [
 
     <!-- Typing effect -->
     <div class="hero-item hero-typing-row" style="animation-delay: 450ms">
-      <span id="typed-text" class="typed-text" aria-live="polite"></span>
+      <span id="typed-text" class="typed-text" aria-live="polite" data-phrases={JSON.stringify(t.phrases)}></span>
       <span class="typing-cursor cursor-blink" aria-hidden="true"></span>
     </div>
 
     <!-- Bio -->
     <p class="hero-item hero-bio" style="animation-delay: 620ms">
-      <strong>{yearsOfExperience} años de experiencia.</strong> Full Stack Developer y profesor de
-      programación. Construyo aplicaciones web y automatizo procesos.
-      Programo porque <em>me encanta</em>.
+      <strong>{t.years(yearsOfExperience)}</strong> {t.bio}
     </p>
 
     <!-- Acciones + redes, todo en pills -->
@@ -84,8 +85,8 @@ const actions = [
 
 <!-- ── Typing effect: JS vanilla ── -->
 <script>
-  const phrases: string[] = ['Full Stack Developer', 'Dev + IA Agent', 'Profesor de Programación'];
   const el       = document.getElementById('typed-text');
+  const phrases: string[] = JSON.parse(el?.dataset.phrases ?? '[]');
   let current    = 0;
   let charIndex  = 0;
   let isDeleting = false;
