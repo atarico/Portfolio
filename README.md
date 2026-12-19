@@ -74,7 +74,7 @@ Requiere Node >= 22.12 y [pnpm](https://pnpm.io/).
 
 **El idioma se resuelve en el servidor.** `vercel.json` redirige a `/en` según la cookie `lang` (la guarda el selector ES/EN) o, en la primera visita, según el idioma del navegador. No hay parpadeo ni script, y los buscadores reciben la URL que piden. Las reglas no pueden importar `src/i18n/routes.ts`, así que `tests/locale-redirects.test.mjs` comprueba que coincidan.
 
-**Chat embebido sin claves en el cliente.** "Preguntale a mi agente" llama desde el navegador al endpoint de [Portfolio Agent](https://github.com/atarico/portfolio-agent), que limita por IP y solo acepta este dominio. El módulo del chat se descarga con la primera interacción, y las respuestas se arman con `createElement`, nunca como HTML. Para probarlo contra otro despliegue: `PUBLIC_AGENT_ORIGIN=http://localhost:3000 pnpm dev`, con `http://localhost:4321` en el `CHAT_ALLOWED_ORIGINS` del agente.
+**Chat embebido sin claves en el cliente.** "Preguntale a mi agente" llama desde el navegador al endpoint de [Portfolio Agent](https://github.com/atarico/portfolio-agent), que limita las preguntas por IP. Su lista de CORS define qué páginas pueden leer la respuesta desde un navegador: en producción, solo este sitio. El módulo del chat se descarga con la primera interacción, y las respuestas se arman con `createElement`, nunca como HTML. Para probarlo contra otro despliegue: `PUBLIC_AGENT_ORIGIN=http://localhost:3000 pnpm dev`, con `http://localhost:4321` en el `CHAT_ALLOWED_ORIGINS` del agente.
 
 **Estrellas de GitHub en el build.** Se leen de la API pública en una sola llamada, con caché y valores de respaldo: si la API falla, el build sigue.
 

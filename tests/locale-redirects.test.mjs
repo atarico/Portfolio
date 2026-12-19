@@ -15,11 +15,15 @@ const matches = ({ type, key, value }, { headers = {}, cookies = {} }) => {
   return value === undefined || new RegExp(`^(?:${value})$`).test(actual);
 };
 
+// `source` matches the exact path: `/privacidad` does not match `/privacidad/`. The only
+// path-to-regexp syntax used in vercel.json is `:param` and the optional slash `{/}?`.
+const sourcePattern = (source) =>
+  new RegExp(`^${source.replace('{/}?', '/?').replace(/:\w+/g, '([^/]+?)')}$`);
+
 const redirectFor = (path, request) => {
-  const bare = path.replace(/(?<=.)\/$/, '');
   for (const { source, has = [], missing = [], destination, permanent } of redirects) {
     const params = source.match(/:\w+/g) ?? [];
-    const found = new RegExp(`^${source.replace(/:\w+/g, '([^/]+)')}$`).exec(bare);
+    const found = sourcePattern(source).exec(path);
     if (!found) continue;
     if (!has.every((c) => matches(c, request)) || missing.some((c) => matches(c, request))) continue;
     assert.equal(permanent, false, 'a language redirect must never be cached as permanent');
@@ -31,11 +35,18 @@ const redirectFor = (path, request) => {
 const ENGLISH = { 'accept-language': 'en-US,en;q=0.9,es;q=0.8' };
 const SPANISH = { 'accept-language': 'es-AR,es;q=0.9,en;q=0.8' };
 
+const withoutSlash = (path) => path.replace(/(?<=.)\/$/, '');
+
 for (const [key, { es, en }] of Object.entries(routes)) {
   test(`${key}: follows the browser language on the first visit`, () => {
     assert.equal(redirectFor(es, { headers: ENGLISH }), en);
     assert.equal(redirectFor(es, { headers: { 'accept-language': 'pt-BR,pt;q=0.9' } }), en);
     assert.equal(redirectFor(es, { headers: SPANISH }), null);
+  });
+
+  test(`${key}: follows the browser language with and without the trailing slash`, () => {
+    assert.equal(redirectFor(withoutSlash(es), { headers: ENGLISH }), en);
+    assert.equal(redirectFor(withoutSlash(es), { headers: SPANISH, cookies: { lang: 'en' } }), en);
   });
 
   test(`${key}: the language chosen in the selector wins over the browser`, () => {

@@ -88,6 +88,46 @@ test('markdown: only links to web addresses', () => {
   }
 });
 
+test('markdown: a link never ends up inside another link', () => {
+  assert.deepEqual(parseInline('[https://a.example](https://b.example)'), [
+    { type: 'link', href: 'https://b.example/', children: [{ type: 'text', text: 'https://a.example' }] },
+  ]);
+});
+
+test('markdown: keeps the parentheses of a link target', () => {
+  const [link] = parseInline('[wiki](https://en.wikipedia.org/wiki/Go_(game))');
+  assert.equal(link.href, 'https://en.wikipedia.org/wiki/Go_(game)');
+});
+
+test('markdown: a heading drops its closing hashes', () => {
+  assert.deepEqual(parseMarkdown('## Stack ##')[0].children, [{ type: 'text', text: 'Stack' }]);
+  assert.deepEqual(parseMarkdown('## C#')[0].children, [{ type: 'text', text: 'C#' }]);
+});
+
+// The answer is parsed again on every painted frame, so no input may take more than
+// linear time. Quadratic patterns need seconds for these.
+test('markdown: long hostile input stays fast', () => {
+  const size = 50_000;
+  for (const [name, input] of Object.entries({
+    'heading with trailing spaces': `# a${' '.repeat(size)}x`,
+    'heading with trailing hashes': `# a${' #'.repeat(size / 2)}x`,
+    'open brackets': '['.repeat(size),
+    'open link targets': '[a]('.repeat(size / 4),
+    'table divider': `a|b\n${'-'.repeat(size)}x`,
+    'spaced table divider': `a|b\n|${' '.repeat(size)}x`,
+    'lone asterisks': '* a'.repeat(size / 3),
+    'unclosed strong': `**${'a *'.repeat(size / 3)}`,
+    backticks: '`'.repeat(size),
+    'rule with spaces': `-${' '.repeat(size)}x`,
+    'dotted url': `https://${'.'.repeat(size)}`,
+  })) {
+    const start = performance.now();
+    parseMarkdown(input);
+    const elapsed = performance.now() - start;
+    assert.ok(elapsed < 400, `${name}: ${Math.round(elapsed)} ms`);
+  }
+});
+
 test('markdown: HTML stays as literal text', () => {
   assert.deepEqual(parseMarkdown('<img src=x onerror=alert(1)>'), [
     { type: 'paragraph', children: [{ type: 'text', text: '<img src=x onerror=alert(1)>' }] },

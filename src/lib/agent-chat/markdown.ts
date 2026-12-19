@@ -15,8 +15,10 @@ export type Block =
   | { type: 'table'; header: Inline[][]; rows: Inline[][][] }
   | { type: 'code'; text: string };
 
+// La respuesta se vuelve a interpretar en cada frame mientras se escribe: ningún patrón
+// puede costar más que tiempo lineal, ni con una entrada hostil.
 const INLINE =
-  /`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"*])|(?<![\w*])\*([^*\s](?:[^*]*[^*\s])?)\*(?![\w*])/;
+  /`([^`]+)`|\*\*(.+?)\*\*|\[([^[\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"*])|(?<![\w*])\*([^*\s](?:[^*]*[^*\s])?)\*(?![\w*])/;
 
 /** Solo destinos web: descarta `javascript:`, `data:` y rutas relativas. */
 const safeHref = (value: string): string | null => {
@@ -27,6 +29,13 @@ const safeHref = (value: string): string | null => {
     return null;
   }
 };
+
+/** El texto de un link no puede contener otro link: se queda solo con su texto. */
+const withoutLinks = (nodes: Inline[]): Inline[] =>
+  nodes.flatMap((node) => {
+    if (node.type === 'link') return withoutLinks(node.children);
+    return 'children' in node ? [{ ...node, children: withoutLinks(node.children) }] : [node];
+  });
 
 export const parseInline = (source: string): Inline[] => {
   const nodes: Inline[] = [];
@@ -51,7 +60,7 @@ export const parseInline = (source: string): Inline[] => {
       nodes.push({ type: 'link', href: bare, children: [{ type: 'text', text: bare }] });
     } else {
       const href = safeHref(target!);
-      const children = parseInline(label!);
+      const children = withoutLinks(parseInline(label!));
       if (href) nodes.push({ type: 'link', href, children });
       else nodes.push(...children);
     }
@@ -62,11 +71,22 @@ export const parseInline = (source: string): Inline[] => {
 };
 
 const LIST_ITEM = /^\s*(?:[-*+]|(\d+)[.)])\s+(.*)$/;
-const HEADING = /^#{1,6}\s+(.*?)\s*#*$/;
-const TABLE_DIVIDER = /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$/;
+const HEADING = /^#{1,6}\s+(.*)$/;
+const DIVIDER_CELL = /^:?-{3,}:?$/;
 
-const cells = (line: string) =>
-  line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => parseInline(cell.trim()));
+const splitRow = (line: string) =>
+  line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
+
+const cells = (line: string) => splitRow(line).map(parseInline);
+
+const isTableDivider = (line = '') => splitRow(line).every((cell) => DIVIDER_CELL.test(cell));
+
+/** Los `#` de cierre son parte de la sintaxis solo si los separa un espacio: "C#" queda igual. */
+const headingText = (text: string) => {
+  const words = text.trim().split(/\s+/);
+  if (words.length > 1 && /^#+$/.test(words.at(-1)!)) words.pop();
+  return words.join(' ');
+};
 
 export const parseMarkdown = (source: string): Block[] => {
   const lines = source.replace(/\r\n/g, '\n').split('\n');
@@ -90,7 +110,7 @@ export const parseMarkdown = (source: string): Block[] => {
       continue;
     }
 
-    if (line.includes('|') && TABLE_DIVIDER.test(lines[i + 1] ?? '')) {
+    if (line.includes('|') && isTableDivider(lines[i + 1])) {
       flush();
       const header = cells(line);
       const rows: Inline[][][] = [];
@@ -114,7 +134,7 @@ export const parseMarkdown = (source: string): Block[] => {
     const heading = HEADING.exec(line);
     if (heading) {
       flush();
-      blocks.push({ type: 'heading', children: parseInline(heading[1]!) });
+      blocks.push({ type: 'heading', children: parseInline(headingText(heading[1]!)) });
       continue;
     }
 

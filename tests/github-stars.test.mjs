@@ -41,6 +41,13 @@ test('stars: an old cache beats the fallback when the API fails', async () => {
   assert.equal(stars['gh-wrapped'], 8);
 });
 
+test('stars: fresh counts survive a cache that cannot be written', async () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'stars-')), 'file');
+  writeFileSync(file, '');
+  const stars = await loadStars({ fetchImpl: api([repo('gh-wrapped', 8)]), cacheFile: join(file, 'stars.json') });
+  assert.equal(stars['gh-wrapped'], 8);
+});
+
 test('stars: never breaks the build', async () => {
   const broken = join(mkdtempSync(join(tmpdir(), 'stars-')), 'stars.json');
   writeFileSync(broken, 'not json');

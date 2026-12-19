@@ -69,8 +69,10 @@ export async function loadStars({
     const stars = pickStars(await response.json());
     if (!Object.keys(stars).length) throw new Error('respuesta sin repos conocidos');
 
-    await mkdir(dirname(cacheFile), { recursive: true });
-    await writeFile(cacheFile, JSON.stringify({ at: now, stars }));
+    // Guardar es un extra: si el disco falla, los números recién leídos siguen valiendo.
+    await mkdir(dirname(cacheFile), { recursive: true })
+      .then(() => writeFile(cacheFile, JSON.stringify({ at: now, stars })))
+      .catch((error) => console.warn(`[github-stars] no pude guardar la caché: ${error.message}`));
     return { ...FALLBACK_STARS, ...cached?.stars, ...stars };
   } catch (error) {
     console.warn(

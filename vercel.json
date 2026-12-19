@@ -29,7 +29,7 @@
         {
           "type": "header",
           "key": "accept-language",
-          "value": "(es|ES).*"
+          "value": "^(es|ES).*"
         },
         {
           "type": "header",
@@ -46,7 +46,7 @@
       "permanent": false
     },
     {
-      "source": "/privacidad",
+      "source": "/privacidad{/}?",
       "has": [
         {
           "type": "cookie",
@@ -58,7 +58,7 @@
       "permanent": false
     },
     {
-      "source": "/privacidad",
+      "source": "/privacidad{/}?",
       "has": [
         {
           "type": "header",
@@ -73,7 +73,7 @@
         {
           "type": "header",
           "key": "accept-language",
-          "value": "(es|ES).*"
+          "value": "^(es|ES).*"
         },
         {
           "type": "header",
@@ -90,7 +90,7 @@
       "permanent": false
     },
     {
-      "source": "/proyectos/:slug",
+      "source": "/proyectos/:slug{/}?",
       "has": [
         {
           "type": "cookie",
@@ -102,7 +102,7 @@
       "permanent": false
     },
     {
-      "source": "/proyectos/:slug",
+      "source": "/proyectos/:slug{/}?",
       "has": [
         {
           "type": "header",
@@ -117,7 +117,7 @@
         {
           "type": "header",
           "key": "accept-language",
-          "value": "(es|ES).*"
+          "value": "^(es|ES).*"
         },
         {
           "type": "header",
