@@ -11,6 +11,7 @@ const t = getTexts(toLocale(Astro.currentLocale)).nav;
 // `cmd` es el mismo comando que encabeza cada sección: en mobile el navbar lo
 // escribe al lado del prompt según la sección activa.
 const links = [
+  { href: '#agent',      ...t.links.agent      },
   { href: '#experience', ...t.links.experience },
   { href: '#projects',   ...t.links.projects   },
   { href: '#about',      ...t.links.about      },

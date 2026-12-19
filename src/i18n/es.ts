@@ -21,6 +21,7 @@ export const es = {
     openMenu: 'Abrir menú de navegación',
     home: 'Agustín Tarico — inicio',
     links: {
+      agent:      { label: 'Agente',      cmd: 'ask --about atarico' },
       experience: { label: 'Experiencia', cmd: 'git log --experience' },
       projects:   { label: 'Proyectos',   cmd: 'ls ./proyectos' },
       about:      { label: 'Sobre mí',    cmd: 'cat about.md' },
@@ -31,11 +32,37 @@ export const es = {
   hero: {
     greeting: 'Hola, soy',
     photoAlt: 'Agustín Tarico sonriendo, con una remera negra con un mapa de subte de colores.',
-    phrases: ['Full Stack Developer', 'Dev + IA Agent', 'Profesor de Programación'],
+    headline: 'Full Stack Developer & AI Agent Developer',
+    bio: 'Construyo aplicaciones web en producción y agentes de IA con TypeScript, React, Node.js y Python.',
     years: (years: number) => `${years} años de experiencia.`,
-    bio: 'Full Stack Developer y profesor de programación. Construyo aplicaciones web y automatizo procesos.',
     projects: 'Ver proyectos',
     contact: 'Contactame',
+  },
+  agent: {
+    title: 'Preguntale a mi agente',
+    command: 'ask --about atarico',
+    intro:
+      'Un agente de IA que construí contesta sobre mi trabajo leyendo mis repositorios de GitHub en vivo. Cada herramienta que usa queda a la vista.',
+    logLabel: 'Conversación con el agente',
+    suggestionsLabel: 'Preguntas para empezar:',
+    suggestions: [
+      '¿Qué proyectos tiene con IA?',
+      '¿Qué hizo con PostgreSQL?',
+      '¿Qué stack usa en producción?',
+    ],
+    inputLabel: 'Tu pregunta',
+    send: 'Preguntar',
+    stop: 'Detener',
+    note: 'Las respuestas las genera un modelo de IA y pueden tener errores. No escribas datos personales.',
+    messages: {
+      you: 'visitante',
+      agent: 'portfolio-agent',
+      thinking: 'leyendo los repositorios',
+      answerReady: 'Respuesta del agente:',
+      error: 'El agente no pudo responder en este momento. Probá de nuevo en un rato o seguí en la demo:',
+      rateLimited: 'El agente tiene un límite de preguntas por visitante y llegaste al tope. Esperá unos minutos y volvé a probar, o seguí en la demo:',
+      demo: 'Abrir la demo',
+    },
   },
   experience: {
     title: 'Experiencia',
@@ -57,7 +84,7 @@ export const es = {
   about: {
     title: 'Sobre mí',
     paragraphs: [
-      'Soy Full Stack Developer: construyo aplicaciones web con TypeScript, React/Next.js, Node.js y PostgreSQL, y automatizo procesos con Python, FastAPI, webhooks y GitHub Actions. Trabajo con IA usando agentes, MCPs, skills, LLMs y RAG. Curso Ingeniería en Sistemas en la UTN, donde fui profesor adjunto de Programación I a IV.',
+      'Soy Full Stack Developer y AI Agent Developer: construyo aplicaciones web con TypeScript, React/Next.js, Node.js y PostgreSQL, y automatizo procesos con Python, FastAPI, webhooks y GitHub Actions. Trabajo con IA usando agentes, MCPs, skills, LLMs y RAG. También soy profesor de programación: fui profesor adjunto de Programación I a IV en la UTN, donde curso Ingeniería en Sistemas de Información.',
       'Puse en producción en 2 meses la plataforma de gestión de un centro cultural, llevé un SaaS multi-tenant a suscripciones pagas con aislamiento de datos por Row-Level Security y desplegué en AWS una plataforma serverless con Terraform.',
       'Trabajo con TDD y CI/CD, y convierto requerimientos de clientes no técnicos en sistemas que se usan todos los días. Dar clases me entrenó para explicar cosas complejas de manera simple. Lo que más disfruto es llevar ideas a producción.',
     ],
@@ -75,7 +102,7 @@ export const es = {
     },
     stats: {
       location:   { key: 'ubicación',    value: 'San Nicolás, Buenos Aires' },
-      role:       { key: 'rol_actual',   value: 'Full Stack Developer' },
+      role:       { key: 'rol_actual',   value: 'Full Stack Developer & AI Agent Developer' },
       experience: { key: 'experiencia',  value: (years: number) => `${years} años` },
       stack:      { key: 'stack' },
       education:  { key: 'educación',    value: 'Ing. Sistemas (en curso)' },

@@ -2,8 +2,9 @@ import type { ImageMetadata } from 'astro';
 
 import type { Localized } from '../i18n';
 import csvPipelineImg from '../assets/projects/csv-pipeline.png';
-import farmaciasImg from '../assets/projects/farmacias-de-turno.png';
 import portfolioAgentImg from '../assets/projects/portfolio-agent.png';
+import skillsInspectorImg from '../assets/projects/skills-inspector.png';
+import turnosImg from '../assets/projects/turnos-multi-tenant.png';
 
 export interface Project {
   title: string | Localized;
@@ -14,12 +15,13 @@ export interface Project {
   github: string | null;
   demo: string | null;
   featured: boolean;
-  /** Captura del proyecto. Solo la tienen los destacados; el resto va sin imagen. */
+  /** Captura del proyecto. Solo se muestra en los destacados. */
   image?: ImageMetadata;
   /** Alt de la captura. Describe lo que se ve, no repite el título. */
   imageAlt?: Localized;
 }
 
+// El orden de este array es el orden en pantalla.
 export const projects: Project[] = [
   {
     title: 'Portfolio Agent',
@@ -39,6 +41,40 @@ export const projects: Project[] = [
     },
   },
   {
+    title: 'Turnos Multi-tenant',
+    status: 'prod',
+    description: {
+      es: 'SaaS de gestión de turnos monetizado con suscripciones de Mercado Pago (webhook en producción), topes por plan y panel de superadministración. Los datos de cada tenant están aislados en la base con Row-Level Security sobre 26 migraciones versionadas; advisory locks de PostgreSQL eliminan la doble reserva. Arquitectura hexagonal con 1.079 tests en CI.',
+      en: "Appointment management SaaS monetized with Mercado Pago subscriptions (webhook in production), per-plan limits and a superadmin panel. Each tenant's data is isolated in the database with Row-Level Security across 26 versioned migrations; PostgreSQL advisory locks eliminate double booking. Hexagonal architecture with 1,079 tests in CI.",
+    },
+    tech: ['Next.js 16', 'React 19', 'TypeScript', 'Supabase', 'PostgreSQL', 'Vitest'],
+    github: 'https://github.com/atarico/turnos-multi-tenant',
+    demo: 'https://multi-turnos.vercel.app',
+    featured: true,
+    image: turnosImg,
+    imageAlt: {
+      es: 'Landing de la plataforma con el titular "Tu agenda llena, sin mover un dedo" y una tarjeta de próximo turno confirmado junto a la grilla de horarios disponibles.',
+      en: 'Landing page of the platform, in Spanish, with a headline about keeping your schedule full and a confirmed appointment card next to the grid of available times.',
+    },
+  },
+  {
+    title: {
+      es: 'Estación Primera — plataforma de gestión',
+      en: 'Estación Primera — management platform',
+    },
+    status: 'prod',
+    description: {
+      es: 'Plataforma de gestión del centro cultural Estación Primera, construida en Kreva Estudio y puesta en producción en 2 meses: eventos, entradas con reparto por artista, punto de venta de barra y liquidación por evento, con RBAC para 3 roles y un entorno de demo aislado por navegador.',
+      en: 'Management platform for the Estación Primera cultural center, built at Kreva Estudio and taken to production in 2 months: events, ticketing with artist revenue split, bar point of sale and per-event settlement, with RBAC for 3 roles and a browser-isolated demo environment.',
+    },
+    tech: ['Next.js 16', 'React 19', 'TypeScript', 'Supabase'],
+    github: null,
+    demo: 'https://ep-cantina-entradas.vercel.app/',
+    featured: true,
+    // TODO: captura de la plataforma. Falta que Agustín la pase; mientras tanto la card
+    // va sin imagen.
+  },
+  {
     title: 'CSV Pipeline',
     status: 'oss',
     description: {
@@ -56,23 +92,6 @@ export const projects: Project[] = [
     },
   },
   {
-    title: 'Farmacias de turno San Nicolás',
-    status: 'prod',
-    description: {
-      es: 'Servicio público gratuito que centraliza 72 farmacias y 12 rondas de turnos, antes dispersas en carteles y redes, con mapa por geolocalización y cálculo automático del turno vigente. Posicionado por encima del sitio preexistente en 3 de 4 búsquedas locales medidas gracias a SEO técnico y datos estructurados.',
-      en: 'Free public service that brings together 72 pharmacies and 12 on-call rotations, previously scattered across posters and social media, with a geolocation map and automatic calculation of the current shift. Ranked above the pre-existing site in 3 of 4 measured local searches thanks to technical SEO and structured data.',
-    },
-    tech: ['Astro', 'React', 'Leaflet', 'SEO', 'Vercel'],
-    github: null,
-    demo: 'https://farmaciasdeturnosn.com/',
-    featured: true,
-    image: farmaciasImg,
-    imageAlt: {
-      es: 'Pantalla principal mostrando la fecha y hora actual, el turno activo con su rango horario y el mapa de San Nicolás con las farmacias marcadas.',
-      en: 'Main screen showing the current date and time, the active shift with its time range and the map of San Nicolás with the pharmacies marked.',
-    },
-  },
-  {
     title: 'Skills Inspector',
     status: 'oss',
     description: {
@@ -87,6 +106,23 @@ export const projects: Project[] = [
     ],
     github: 'https://github.com/atarico/skills-inspector',
     demo: null,
+    featured: true,
+    image: skillsInspectorImg,
+    imageAlt: {
+      es: 'README del repositorio en GitHub, con un ejemplo de salida de la herramienta que reporta capacidades que la descripción de la extensión no menciona.',
+      en: 'README of the repository on GitHub, with a sample output of the tool reporting capabilities the extension description does not mention.',
+    },
+  },
+  {
+    title: 'Farmacias de turno San Nicolás',
+    status: 'prod',
+    description: {
+      es: 'Servicio público gratuito que centraliza 72 farmacias y 12 rondas de turnos, antes dispersas en carteles y redes, con mapa por geolocalización y cálculo automático del turno vigente. Posicionado por encima del sitio preexistente en 3 de 4 búsquedas locales medidas gracias a SEO técnico y datos estructurados.',
+      en: 'Free public service that brings together 72 pharmacies and 12 on-call rotations, previously scattered across posters and social media, with a geolocation map and automatic calculation of the current shift. Ranked above the pre-existing site in 3 of 4 measured local searches thanks to technical SEO and structured data.',
+    },
+    tech: ['Astro', 'React', 'Leaflet', 'SEO', 'Vercel'],
+    github: null,
+    demo: 'https://farmaciasdeturnosn.com/',
     featured: false,
   },
   {
@@ -123,33 +159,6 @@ export const projects: Project[] = [
     tech: ['TypeScript', 'AWS', 'Terraform', 'Astro', 'React', 'Algolia', 'Sanity'],
     github: 'https://github.com/atarico/vidriera',
     demo: null,
-    featured: false,
-  },
-  {
-    title: 'Turnos Multi-tenant',
-    status: 'prod',
-    description: {
-      es: 'SaaS de gestión de turnos monetizado con suscripciones de Mercado Pago (webhook en producción), topes por plan y panel de superadministración. Los datos de cada tenant están aislados en la base con Row-Level Security sobre 26 migraciones versionadas; advisory locks de PostgreSQL eliminan la doble reserva. Arquitectura hexagonal con 1.079 tests en CI.',
-      en: "Appointment management SaaS monetized with Mercado Pago subscriptions (webhook in production), per-plan limits and a superadmin panel. Each tenant's data is isolated in the database with Row-Level Security across 26 versioned migrations; PostgreSQL advisory locks eliminate double booking. Hexagonal architecture with 1,079 tests in CI.",
-    },
-    tech: ['Next.js 16', 'React 19', 'TypeScript', 'Supabase', 'PostgreSQL', 'Vitest'],
-    github: 'https://github.com/atarico/turnos-multi-tenant',
-    demo: 'https://multi-turnos.vercel.app',
-    featured: false,
-  },
-  {
-    title: {
-      es: 'Estación Primera — plataforma de gestión',
-      en: 'Estación Primera — management platform',
-    },
-    status: 'prod',
-    description: {
-      es: 'Plataforma de gestión del centro cultural Estación Primera, construida en Kreva Estudio y puesta en producción en 2 meses: eventos, entradas con reparto por artista, punto de venta de barra y liquidación por evento, con RBAC para 3 roles y un entorno de demo aislado por navegador.',
-      en: 'Management platform for the Estación Primera cultural center, built at Kreva Estudio and taken to production in 2 months: events, ticketing with artist revenue split, bar point of sale and per-event settlement, with RBAC for 3 roles and a browser-isolated demo environment.',
-    },
-    tech: ['Next.js 16', 'React 19', 'TypeScript', 'Supabase'],
-    github: null,
-    demo: 'https://ep-cantina-entradas.vercel.app/',
     featured: false,
   },
 ];

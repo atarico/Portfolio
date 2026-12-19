@@ -58,7 +58,7 @@ const t = texts.projects;
             </span>
           </header>
 
-          <div class="card-body stack-body">
+          <div class:list={['card-body', 'stack-body', { 'stack-body--text': !project.image }]}>
             {project.image && (
               <figure class="stack-shot">
                 <Image
@@ -464,7 +464,7 @@ const t = texts.projects;
     min-width: 0;
   }
 
-  /* Alto fijo para las tres capturas (tienen relaciones de aspecto distintas) y el
+  /* Alto fijo para las capturas (tienen relaciones de aspecto distintas) y el
      mismo alto mínimo para el bloque de texto. Así el borde superior de .card-links
      cae siempre en el borde inferior de la imagen, tenga el proyecto la descripción
      que tenga. */
@@ -492,6 +492,15 @@ const t = texts.projects;
     .stack-card .stack-text-main {
       min-height: var(--shot-h);
     }
+
+    /* Sin captura el texto ocupa todo el ancho y la card mide lo que mide el texto. */
+    .stack-card .stack-body--text {
+      grid-template-columns: 1fr;
+    }
+
+    .stack-card .stack-body--text .stack-text-main {
+      min-height: 0;
+    }
   }
 
   .stack-text-main {
@@ -501,7 +510,7 @@ const t = texts.projects;
     min-width: 0;
   }
 
-  /* Con descripciones cortas (Farmacias) los tags se pegan al fondo del bloque en
+  /* Con descripciones cortas los tags se pegan al fondo del bloque en
      vez de dejar el hueco entre ellos y la línea. */
   .stack-card .stack-text-main .card-tags {
     margin-top: auto;
