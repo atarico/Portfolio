@@ -26,7 +26,7 @@ export const projects: Project[] = [
       "Agente de IA que responde preguntas sobre un perfil de GitHub y el CV de su dueño leyendo los repositorios en vivo mediante un servidor MCP propio (HTTP y stdio), y muestra cada herramienta que llama. El modelo es una cadena de fallback (Groq, Gemini y Claude Haiku como último recurso) que pasa el mismo paso al siguiente modelo ante un 429, un 503 o una demora, en vez de fallar frente al visitante. Endpoints con rate limiting por IP y validación con Zod, cubiertos por 137 tests que corren sin red.",
     tech: ["Next.js 16", "TypeScript", "Vercel AI SDK", "MCP", "Zod", "Vitest"],
     github: "https://github.com/atarico/portfolio-agent",
-    demo: "https://portfolio-agent-mauve.vercel.app",
+    demo: "https://portfolio-agent-atarico.vercel.app",
     featured: true,
     image: portfolioAgentImg,
     imageAlt:
@@ -100,7 +100,7 @@ export const projects: Project[] = [
   },
   {
     title: "Turnos Multi-Tenant",
-    status: "Open source",
+    status: "Producción",
     description:
       "SaaS de gestión de turnos monetizado con suscripciones de Mercado Pago (webhook en producción), topes por plan y panel de superadministración. Los datos de cada tenant están aislados en la base con Row-Level Security sobre 26 migraciones versionadas; advisory locks de PostgreSQL eliminan la doble reserva. Arquitectura hexagonal con 1.079 tests en CI.",
     tech: ["Next.js 16", "React 19", "TypeScript", "Supabase", "PostgreSQL", "Vitest"],

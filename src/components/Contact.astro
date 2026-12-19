@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import { contact } from '../config/site';
 
 type IconName = 'email' | 'github' | 'linkedin' | 'whatsapp';
 
@@ -13,26 +14,26 @@ interface ContactLink {
 const contactLinks: ContactLink[] = [
   {
     label:   'email',
-    value:   'agustintarico9@gmail.com',
-    href:    'mailto:agustintarico9@gmail.com',
+    value:   contact.email,
+    href:    `mailto:${contact.email}`,
     iconKey: 'email',
   },
   {
     label:   'github',
     value:   'github.com/atarico',
-    href:    'https://github.com/atarico',
+    href:    contact.githubUrl,
     iconKey: 'github',
   },
   {
     label:   'linkedin',
     value:   'linkedin.com/in/agustin-tarico',
-    href:    'https://linkedin.com/in/agustin-tarico',
+    href:    contact.linkedinUrl,
     iconKey: 'linkedin',
   },
   {
     label:   'whatsapp',
-    value:   '+54 11 5664 3612',
-    href:    'https://wa.me/541156643612',
+    value:   contact.phone,
+    href:    contact.whatsappUrl,
     iconKey: 'whatsapp',
   },
 ];
@@ -182,7 +183,7 @@ const contactLinks: ContactLink[] = [
                 target={link.href.startsWith('http') ? '_blank' : undefined}
                 rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
               >
-                <span class="info-prefix" aria-hidden="true">[<Icon name={link.iconKey} />]</span>
+                <span class="info-prefix" aria-hidden="true"><Icon name={link.iconKey} /></span>
                 <span class="info-label">{link.label}</span>
                 <span class="info-sep" aria-hidden="true">→</span>
                 <span class="info-value">{link.value}</span>
@@ -573,8 +574,8 @@ const contactLinks: ContactLink[] = [
 
   .info-link {
     display: grid;
-    grid-template-columns: 2.2rem 4.5rem auto 1fr;
-    align-items: baseline;
+    grid-template-columns: 1.25rem 4.5rem auto 1fr;
+    align-items: center;
     gap: 0 0.5rem;
     padding: 0.55rem 0.6rem;
     border-radius: 4px;
@@ -589,19 +590,17 @@ const contactLinks: ContactLink[] = [
   .info-prefix {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: center;
     color: var(--text-accent);
-    opacity: 0.55;
   }
 
   /* `:global` es obligatorio: el `<svg>` lo renderiza Icon.astro y no recibe el
      atributo de scope de este componente, así que `.info-prefix svg` compilaba a
      `svg[data-astro-cid-…]` y no matcheaba nada — los íconos quedaban sin dimensionar. */
   .info-prefix :global(svg) {
-    width: 0.6rem;
-    height: 0.6rem;
+    width: 1.05rem;
+    height: 1.05rem;
     flex-shrink: 0;
-    vertical-align: middle;
   }
 
   .info-label {
@@ -648,7 +647,7 @@ const contactLinks: ContactLink[] = [
   /* ── Mobile ── */
   @media (max-width: 480px) {
     .info-link {
-      grid-template-columns: 2rem 4rem auto 1fr;
+      grid-template-columns: 1.25rem 4rem auto 1fr;
     }
 
     .info-value {
