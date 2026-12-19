@@ -50,7 +50,7 @@ export const en: Dictionary = {
   metrics: {
     title: 'In numbers',
     items: [
-      { value: '1,079', label: 'tests in CI' },
+      { value: '1,168', label: 'tests in CI' },
       { value: '72', label: 'pharmacies in a public service' },
       { value: '6', label: 'people operate Estación Primera every day' },
       { value: '110+', label: 'students trained' },

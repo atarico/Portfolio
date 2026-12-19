@@ -81,15 +81,18 @@ const cells = (line: string) => splitRow(line).map(parseInline);
 
 const isTableDivider = (line = '') => splitRow(line).every((cell) => DIVIDER_CELL.test(cell));
 
-/** Los `#` de cierre son parte de la sintaxis solo si los separa un espacio: "C#" queda igual. */
+/** Los `#` de cierre son sintaxis solo si los separa un espacio: "C#" queda igual. */
 const headingText = (text: string) => {
-  const words = text.trim().split(/\s+/);
-  if (words.length > 1 && /^#+$/.test(words.at(-1)!)) words.pop();
-  return words.join(' ');
+  const trimmed = text.trim();
+  let end = trimmed.length;
+  while (trimmed[end - 1] === '#') end--;
+  return end === 0 || /\s/.test(trimmed[end - 1]!) ? trimmed.slice(0, end).trimEnd() : trimmed;
 };
 
 export const parseMarkdown = (source: string): Block[] => {
-  const lines = source.replace(/\r\n/g, '\n').split('\n');
+  // Todos los fines de línea que `.` no cruza: uno suelto en medio de una línea haría
+  // retroceder a los patrones de abajo por cada espacio.
+  const lines = source.split(/\r\n|[\n\r\u2028\u2029]/);
   const blocks: Block[] = [];
   let paragraph: string[] = [];
 

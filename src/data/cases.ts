@@ -16,8 +16,8 @@ export interface CaseStudy {
   repo: string | null;
 }
 
-// Los datos salen del CV y del plan de mejoras: no sumar números ni tecnologías que no
-// estén ahí.
+// Los datos salen del CV; los números, de cada repo al 19/12/2026 (suite de tests y
+// migraciones de main). No sumar números ni tecnologías sin una fuente.
 export const caseStudies = {
   'portfolio-agent': {
     title: 'Portfolio Agent',
@@ -74,7 +74,7 @@ export const caseStudies = {
     ],
     results: [
       {
-        value: { es: '137', en: '137' },
+        value: { es: '291', en: '291' },
         label: { es: 'tests que corren sin red', en: 'tests that run offline' },
       },
       {
@@ -157,11 +157,11 @@ export const caseStudies = {
     ],
     results: [
       {
-        value: { es: '1.079', en: '1,079' },
+        value: { es: '1.168', en: '1,168' },
         label: { es: 'tests en CI', en: 'tests in CI' },
       },
       {
-        value: { es: '26', en: '26' },
+        value: { es: '31', en: '31' },
         label: { es: 'migraciones SQL versionadas', en: 'versioned SQL migrations' },
       },
     ],

@@ -48,7 +48,7 @@ export const es = {
   metrics: {
     title: 'En números',
     items: [
-      { value: '1.079', label: 'tests en CI' },
+      { value: '1.168', label: 'tests en CI' },
       { value: '72', label: 'farmacias en un servicio público' },
       { value: '6', label: 'personas operan Estación Primera a diario' },
       // 30+ por cohorte en la UTN y 80+ en Argentina Programa.

@@ -34,8 +34,8 @@ export const projects: Project[] = [
     title: 'Portfolio Agent',
     status: 'prod',
     description: {
-      es: 'Agente de IA que responde preguntas sobre un perfil de GitHub y el CV de su dueño leyendo los repositorios en vivo mediante un servidor MCP propio (HTTP y stdio), y muestra cada herramienta que llama. El modelo es una cadena de fallback (Groq, Gemini y Claude Haiku como último recurso) que pasa el mismo paso al siguiente modelo ante un 429, un 503 o una demora, en vez de fallar frente al visitante. Endpoints con rate limiting por IP y validación con Zod, cubiertos por 137 tests que corren sin red.',
-      en: "AI agent that answers questions about a GitHub profile and its owner's CV by reading the repositories live through its own MCP server (HTTP and stdio), and shows every tool it calls. The model is a fallback chain (Groq, Gemini and Claude Haiku as a last resort) that hands the same step to the next model on a 429, a 503 or a delay, instead of failing in front of the visitor. Endpoints with per-IP rate limiting and Zod validation, covered by 137 tests that run offline.",
+      es: 'Agente de IA que responde preguntas sobre un perfil de GitHub y el CV de su dueño leyendo los repositorios en vivo mediante un servidor MCP propio (HTTP y stdio), y muestra cada herramienta que llama. El modelo es una cadena de fallback (Groq, Gemini y Claude Haiku como último recurso) que pasa el mismo paso al siguiente modelo ante un 429, un 503 o una demora, en vez de fallar frente al visitante. Endpoints con rate limiting por IP y validación con Zod, cubiertos por 291 tests que corren sin red.',
+      en: "AI agent that answers questions about a GitHub profile and its owner's CV by reading the repositories live through its own MCP server (HTTP and stdio), and shows every tool it calls. The model is a fallback chain (Groq, Gemini and Claude Haiku as a last resort) that hands the same step to the next model on a 429, a 503 or a delay, instead of failing in front of the visitor. Endpoints with per-IP rate limiting and Zod validation, covered by 291 tests that run offline.",
     },
     tech: ['Next.js 16', 'TypeScript', 'Vercel AI SDK', 'MCP', 'Zod', 'Vitest'],
     repos: [{ url: 'https://github.com/atarico/portfolio-agent' }],
@@ -52,8 +52,8 @@ export const projects: Project[] = [
     title: 'Turnos Multi-tenant',
     status: 'prod',
     description: {
-      es: 'SaaS de gestión de turnos monetizado con suscripciones de Mercado Pago (webhook en producción), topes por plan y panel de superadministración. Los datos de cada tenant están aislados en la base con Row-Level Security sobre 26 migraciones versionadas; advisory locks de PostgreSQL eliminan la doble reserva. Arquitectura hexagonal con 1.079 tests en CI.',
-      en: "Appointment management SaaS monetized with Mercado Pago subscriptions (webhook in production), per-plan limits and a superadmin panel. Each tenant's data is isolated in the database with Row-Level Security across 26 versioned migrations; PostgreSQL advisory locks eliminate double booking. Hexagonal architecture with 1,079 tests in CI.",
+      es: 'SaaS de gestión de turnos monetizado con suscripciones de Mercado Pago (webhook en producción), topes por plan y panel de superadministración. Los datos de cada tenant están aislados en la base con Row-Level Security sobre 31 migraciones versionadas; advisory locks de PostgreSQL eliminan la doble reserva. Arquitectura hexagonal con 1.168 tests en CI.',
+      en: "Appointment management SaaS monetized with Mercado Pago subscriptions (webhook in production), per-plan limits and a superadmin panel. Each tenant's data is isolated in the database with Row-Level Security across 31 versioned migrations; PostgreSQL advisory locks eliminate double booking. Hexagonal architecture with 1,168 tests in CI.",
     },
     tech: ['Next.js 16', 'React 19', 'TypeScript', 'Supabase', 'PostgreSQL', 'Vitest'],
     repos: [{ url: 'https://github.com/atarico/turnos-multi-tenant' }],
@@ -105,8 +105,8 @@ export const projects: Project[] = [
     title: 'Skills Inspector',
     status: 'oss',
     description: {
-      es: 'Herramienta open source que audita extensiones de agentes de IA (Claude Code, Codex, opencode) antes de instalarlas: analiza el código de forma estática, rastrea el flujo de datos hasta detectar secretos que salen a la red y reporta las capacidades que la descripción de la extensión nunca menciona. Detectó 75 de 75 casos del benchmark de extensiones maliciosas con un motor de 111 reglas mapeadas a OWASP Top 10 y CWE, 596 tests y cero dependencias externas.',
-      en: 'Open source tool that audits AI agent extensions (Claude Code, Codex, opencode) before you install them: it analyzes the code statically, traces the data flow to detect secrets leaving over the network and reports the capabilities the extension description never mentions. It detected 75 of 75 cases in the malicious extension benchmark with an engine of 111 rules mapped to OWASP Top 10 and CWE, 596 tests and zero external dependencies.',
+      es: 'Herramienta open source que audita extensiones de agentes de IA (Claude Code, Codex, opencode) antes de instalarlas: analiza el código de forma estática, rastrea el flujo de datos hasta detectar secretos que salen a la red y reporta las capacidades que la descripción de la extensión nunca menciona. Detectó 141 de 141 casos del benchmark de extensiones maliciosas con un motor de 111 reglas mapeadas a OWASP Top 10 y CWE, 808 tests y cero dependencias externas.',
+      en: 'Open source tool that audits AI agent extensions (Claude Code, Codex, opencode) before you install them: it analyzes the code statically, traces the data flow to detect secrets leaving over the network and reports the capabilities the extension description never mentions. It detected 141 of 141 cases in the malicious extension benchmark with an engine of 111 rules mapped to OWASP Top 10 and CWE, 808 tests and zero external dependencies.',
     },
     tech: [
       'Python',
@@ -171,8 +171,8 @@ export const projects: Project[] = [
     title: 'fix-cv-find-job-skill',
     status: 'oss',
     description: {
-      es: 'Skill open source para Claude que audita un CV como un reclutador, lo reescribe listo para ATS, busca ofertas en los portales que usa la persona, se postula por ella, alinea LinkedIn y clasifica las respuestas del inbox. Funciona para cualquier industria y nunca decide por el usuario lo que le corresponde decidir. Versión 0.4.0.',
-      en: "Open source skill for Claude that audits a CV like a recruiter, rewrites it ready for ATS, searches for openings on the job boards the person uses, applies on their behalf, aligns LinkedIn and sorts the replies in the inbox. It works for any industry and never makes the decisions that belong to the user. Version 0.4.0.",
+      es: 'Skill open source para Claude que audita un CV como un reclutador, lo reescribe listo para ATS, busca ofertas en los portales que usa la persona, se postula por ella, alinea LinkedIn y clasifica las respuestas del inbox. Funciona para cualquier industria y nunca decide por el usuario lo que le corresponde decidir. Versión 0.8.1.',
+      en: "Open source skill for Claude that audits a CV like a recruiter, rewrites it ready for ATS, searches for openings on the job boards the person uses, applies on their behalf, aligns LinkedIn and sorts the replies in the inbox. It works for any industry and never makes the decisions that belong to the user. Version 0.8.1.",
     },
     tech: ['Claude Code', { es: 'Agentes de IA', en: 'AI agents' }, 'Skills', 'Markdown'],
     repos: [{ url: 'https://github.com/atarico/fix-cv-find-job-skill' }],

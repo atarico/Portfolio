@@ -9,10 +9,14 @@ import { routes } from '../src/i18n/routes.ts';
 // no `missing` condition may match, and values are anchored regular expressions.
 const { redirects } = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
 
+// Vercel's docs do not say whether a value has to match the whole header, so every rule is
+// tried both ways: the result cannot depend on it.
+let wholeValue = true;
+
 const matches = ({ type, key, value }, { headers = {}, cookies = {} }) => {
   const actual = type === 'cookie' ? cookies[key] : headers[key];
   if (actual === undefined) return false;
-  return value === undefined || new RegExp(`^(?:${value})$`).test(actual);
+  return value === undefined || new RegExp(wholeValue ? `^(?:${value})$` : value).test(actual);
 };
 
 // `source` matches the exact path: `/privacidad` does not match `/privacidad/`. The only
@@ -21,6 +25,14 @@ const sourcePattern = (source) =>
   new RegExp(`^${source.replace('{/}?', '/?').replace(/:\w+/g, '([^/]+?)')}$`);
 
 const redirectFor = (path, request) => {
+  wholeValue = true;
+  const strict = resolve(path, request);
+  wholeValue = false;
+  assert.equal(resolve(path, request), strict, `${path} depends on how header values match`);
+  return strict;
+};
+
+const resolve = (path, request) => {
   for (const { source, has = [], missing = [], destination, permanent } of redirects) {
     const params = source.match(/:\w+/g) ?? [];
     const found = sourcePattern(source).exec(path);

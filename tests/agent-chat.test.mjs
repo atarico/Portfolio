@@ -99,6 +99,14 @@ test('markdown: keeps the parentheses of a link target', () => {
   assert.equal(link.href, 'https://en.wikipedia.org/wiki/Go_(game)');
 });
 
+test('markdown: a heading keeps its inner spaces and can be empty', () => {
+  assert.deepEqual(parseMarkdown('## Usa `a  b`')[0].children, [
+    { type: 'text', text: 'Usa ' },
+    { type: 'code', text: 'a  b' },
+  ]);
+  assert.deepEqual(parseMarkdown('## ##')[0].children, []);
+});
+
 test('markdown: a heading drops its closing hashes', () => {
   assert.deepEqual(parseMarkdown('## Stack ##')[0].children, [{ type: 'text', text: 'Stack' }]);
   assert.deepEqual(parseMarkdown('## C#')[0].children, [{ type: 'text', text: 'C#' }]);
@@ -111,6 +119,9 @@ test('markdown: long hostile input stays fast', () => {
   for (const [name, input] of Object.entries({
     'heading with trailing spaces': `# a${' '.repeat(size)}x`,
     'heading with trailing hashes': `# a${' #'.repeat(size / 2)}x`,
+    'heading broken by a lone CR': `# a${' '.repeat(size)}x\ry`,
+    'heading broken by U+2028': `#${' '.repeat(size)}x\u2028y`,
+    'list item broken by a lone CR': `-${' '.repeat(size)}x\ry`,
     'open brackets': '['.repeat(size),
     'open link targets': '[a]('.repeat(size / 4),
     'table divider': `a|b\n${'-'.repeat(size)}x`,
