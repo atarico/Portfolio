@@ -6,7 +6,8 @@ interface Props {
   alternates: Localized;
 }
 
-const t = getTexts(toLocale(Astro.currentLocale)).nav;
+const texts = getTexts(toLocale(Astro.currentLocale));
+const t = texts.nav;
 
 // `cmd` es el mismo comando que encabeza cada sección: en mobile el navbar lo
 // escribe al lado del prompt según la sección activa.
@@ -70,8 +71,12 @@ const navSectionIds = links.map(({ href }) => href.slice(1));
       ))}
     </ul>
 
-    <!-- Selector de idioma: visible también en mobile, fuera del desplegable -->
-    <LangSwitch alternates={Astro.props.alternates} class="ml-auto md:ml-0 shrink-0" />
+    <!-- Selector de idioma. En mobile va en el desplegable: en la píldora le sacaba
+         lugar al comando y lo cortaba. El `hidden` va en un contenedor porque los
+         estilos propios de LangSwitch le ganan a las utilidades de Tailwind. -->
+    <div class="hidden md:block shrink-0">
+      <LangSwitch alternates={Astro.props.alternates} />
+    </div>
 
     <!-- Hamburger button (mobile) -->
     <button
@@ -106,6 +111,12 @@ const navSectionIds = links.map(({ href }) => href.slice(1));
           </a>
         </li>
       ))}
+      <li class="mobile-lang flex items-center justify-between text-muted text-sm tracking-widest uppercase">
+        <span aria-hidden="true">
+          <span class="text-accent opacity-60 mr-2 font-bold">&gt;</span>{texts.lang.label}
+        </span>
+        <LangSwitch alternates={Astro.props.alternates} />
+      </li>
     </ul>
   </div>
 
@@ -478,6 +489,20 @@ const navSectionIds = links.map(({ href }) => href.slice(1));
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--border-accent);
     border-radius: 14px;
+  }
+
+  /* Separado de los links de sección: cambia la página entera, no el scroll. */
+  .mobile-lang {
+    margin-top: 0.5rem;
+    padding-block: 0.75rem 0.25rem;
+    border-top: 1px solid var(--border-accent);
+  }
+
+  /* Área táctil cómoda para el dedo. */
+  .mobile-lang :global(.lang-link) {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    font-size: 0.9rem;
   }
 
   /* ── Prompt de mobile ── */
