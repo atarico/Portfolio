@@ -74,7 +74,7 @@ export const caseStudies = {
     ],
     results: [
       {
-        value: { es: '291', en: '291' },
+        value: { es: '294', en: '294' },
         label: { es: 'tests que corren sin red', en: 'tests that run offline' },
       },
       {
