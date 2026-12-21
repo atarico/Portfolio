@@ -77,6 +77,8 @@ for (const [key, { es, en }] of Object.entries(routes)) {
 
   test(`${key}: crawlers and link previews get the URL they asked for`, () => {
     assert.equal(redirectFor(es, { headers: {} }), null);
+    // `*` means any language is fine, so the default one is served.
+    assert.equal(redirectFor(es, { headers: { 'accept-language': '*' } }), null);
     for (const agent of ['Mozilla/5.0 (compatible; bingbot/2.0)', 'LinkedInBot/1.0', 'WhatsApp/2.23', 'facebookexternalhit/1.1']) {
       assert.equal(redirectFor(es, { headers: { ...ENGLISH, 'user-agent': agent } }), null, agent);
     }
