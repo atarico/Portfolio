@@ -1,0 +1,56 @@
+---
+import { getTexts, toLocale } from '../i18n';
+import { routes } from '../i18n/routes';
+
+const locale = toLocale(Astro.currentLocale);
+const t = getTexts(locale).common;
+---
+
+<a href={routes.home[locale]} class="back-link">
+  <span class="back-prompt" aria-hidden="true">$</span>
+  <span>cd ~</span>
+  <span class="back-hint">{t.backHome}</span>
+</a>
+
+<style>
+  /* ── Link de vuelta, con forma de comando ── */
+  .back-link {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-self: flex-start;
+    padding: 0.45rem 1rem;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    border: 1px solid var(--border-accent);
+    border-radius: 9999px;
+    transition:
+      border-color 0.2s ease,
+      box-shadow   0.2s ease,
+      color        0.2s ease;
+  }
+
+  .back-link:hover {
+    color: var(--text-accent);
+    border-color: var(--text-accent);
+    box-shadow: var(--glow-sm);
+  }
+
+  .back-prompt {
+    color: var(--text-accent);
+    font-weight: 700;
+  }
+
+  .back-hint {
+    color: var(--text-muted);
+  }
+
+  /* En 375px entra en una línea junto al selector de idioma. */
+  @media (max-width: 480px) {
+    .back-link {
+      padding-inline: 0.85rem;
+      font-size: 0.78rem;
+    }
+  }
+</style>

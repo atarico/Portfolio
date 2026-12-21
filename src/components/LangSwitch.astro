@@ -1,0 +1,84 @@
+---
+import { getTexts, locales, LOCALE_COOKIE, toLocale, type Localized } from '../i18n';
+
+interface Props {
+  /** La misma página en cada idioma (ver src/i18n/routes.ts). */
+  alternates: Localized;
+  class?: string;
+}
+
+const { alternates, class: className } = Astro.props;
+const locale = toLocale(Astro.currentLocale);
+const t = getTexts(locale).lang;
+---
+
+<!-- Son links y no botones: sin JS el cambio de idioma sigue funcionando. El script
+     solo guarda la elección para la próxima visita. -->
+<div class:list={['lang-switch', className]} role="group" aria-label={t.label} data-cookie={LOCALE_COOKIE}>
+  {locales.map((code, i) => (
+    <>
+      {i > 0 && <span class="lang-sep" aria-hidden="true">/</span>}
+      <a
+        href={alternates[code]}
+        hreflang={code}
+        lang={code}
+        data-lang={code}
+        class="lang-link"
+        aria-label={`${code.toUpperCase()}: ${t.names[code]}`}
+        aria-current={code === locale ? 'true' : undefined}
+      >
+        {code.toUpperCase()}
+      </a>
+    </>
+  ))}
+</div>
+
+<script>
+  // La cookie la lee vercel.json: con ella la home abre en el idioma elegido; sin
+  // ella, en el del navegador. Es cookie y no localStorage porque la redirección se
+  // resuelve en el servidor, antes de pintar nada.
+  const YEAR = 60 * 60 * 24 * 365;
+
+  document.querySelectorAll<HTMLElement>('.lang-switch').forEach((group) => {
+    group.querySelectorAll<HTMLAnchorElement>('.lang-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        const secure = location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = `${group.dataset.cookie}=${link.dataset.lang}; Path=/; Max-Age=${YEAR}; SameSite=Lax${secure}`;
+      });
+    });
+  });
+</script>
+
+<style>
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+  }
+
+  .lang-sep {
+    color: var(--text-muted);
+  }
+
+  /* Área táctil de 24px como mínimo, aunque el texto sean dos letras. */
+  .lang-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+    color: var(--text-primary);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    transition: color 0.2s ease;
+  }
+
+  .lang-link:hover,
+  .lang-link[aria-current] {
+    color: var(--text-accent);
+  }
+
+  .lang-link[aria-current] {
+    font-weight: 700;
+  }
+</style>

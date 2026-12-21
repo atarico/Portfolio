@@ -1,0 +1,26 @@
+---
+import BackLink from './BackLink.astro';
+import LangSwitch from './LangSwitch.astro';
+import type { Localized } from '../i18n';
+
+// Cabecera de las páginas secundarias: vuelve a la home e incluye el selector de
+// idioma. El navbar de la home no sirve acá, sus links son anchors de esa página.
+interface Props {
+  alternates: Localized;
+}
+---
+
+<div class="page-bar">
+  <BackLink />
+  <LangSwitch alternates={Astro.props.alternates} />
+</div>
+
+<style>
+  .page-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

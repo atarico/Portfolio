@@ -1,17 +1,32 @@
 ---
+import type { ComponentProps } from 'astro/types';
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import portrait from '../assets/agustin-tarico.png';
-import { yearsOfExperience } from '../config/site';
+import { cvFor } from '../config/cv';
+import { contact, yearsOfExperience } from '../config/site';
+import { getTexts, toLocale } from '../i18n';
 
-// Todo el hero cierra en pills. Las dos primeras son las acciones de la página y
-// apuntan a secciones propias, así que no llevan target/rel de link externo.
+const locale = toLocale(Astro.currentLocale);
+const { hero: t, cv: cvTexts } = getTexts(locale);
+const cv = cvFor(locale);
+
+// Todo el hero cierra en pills. Las acciones de la página van primero; solo las redes
+// son links externos, así que solo ellas llevan target/rel.
 const actions = [
-  { name: 'folder',   label: 'Ver proyectos', href: '#projects',                              external: false, primary: true  },
-  { name: 'email',    label: 'Contactame',    href: '#contact',                               external: false, primary: false },
-  { name: 'linkedin', label: 'LinkedIn',      href: 'https://linkedin.com/in/agustin-tarico', external: true,  primary: false },
-  { name: 'github',   label: 'GitHub',        href: 'https://github.com/atarico',             external: true,  primary: false },
-] as const;
+  { icon: 'folder',   label: t.projects, href: '#projects', primary: true },
+  ...(cv ? [{ icon: 'download', label: cvTexts.downloadIn[cv.locale], href: cv.href, download: true } as const] : []),
+  { icon: 'email',    label: t.contact,  href: '#contact' },
+  { icon: 'linkedin', label: 'LinkedIn', href: contact.linkedinUrl, external: true },
+  { icon: 'github',   label: 'GitHub',   href: contact.githubUrl,   external: true },
+] satisfies {
+  icon: ComponentProps<typeof Icon>['name'];
+  label: string;
+  href: string;
+  primary?: boolean;
+  external?: boolean;
+  download?: boolean;
+}[];
 ---
 
 <section id="hero" class="hero-section">
@@ -28,7 +43,7 @@ const actions = [
 
     <!-- Saludo -->
     <p class="hero-item hero-greeting" style="animation-delay: 120ms">
-      <span class="greeting-arrow">&gt;&nbsp;</span>Hola, soy
+      <span class="greeting-arrow">&gt;&nbsp;</span>{t.greeting}
     </p>
 
     <!-- Nombre + foto: en mobile comparten fila y la foto queda centrada con el h1 -->
@@ -41,7 +56,7 @@ const actions = [
       <div class="hero-item hero-photo" style="animation-delay: 300ms">
         <Image
           src={portrait}
-          alt="Agustín Tarico sonriendo, con una remera negra con un mapa de subte de colores."
+          alt={t.photoAlt}
           widths={[200, 400, 600, 900]}
           sizes="(min-width: 768px) 14.5rem, 8.5rem"
           loading="eager"
@@ -50,29 +65,27 @@ const actions = [
       </div>
     </div>
 
-    <!-- Typing effect -->
-    <div class="hero-item hero-typing-row" style="animation-delay: 450ms">
-      <span id="typed-text" class="typed-text" aria-live="polite"></span>
-      <span class="typing-cursor cursor-blink" aria-hidden="true"></span>
-    </div>
+    <!-- Titular: el texto completo está en el HTML; el script solo lo "tipea" una vez -->
+    <p class="hero-item hero-headline" style="animation-delay: 450ms">
+      <span id="hero-headline">{t.headline}</span>
+    </p>
 
     <!-- Bio -->
     <p class="hero-item hero-bio" style="animation-delay: 620ms">
-      <strong>{yearsOfExperience} años de experiencia.</strong> Full Stack Developer y profesor de
-      programación. Construyo aplicaciones web y automatizo procesos.
-      Programo porque <em>me encanta</em>.
+      {t.bio} <strong>{t.years(yearsOfExperience)}</strong>
     </p>
 
     <!-- Acciones + redes, todo en pills -->
     <div class="hero-item hero-socials" style="animation-delay: 780ms">
-      {actions.map(({ name, label, href, external, primary }) => (
+      {actions.map(({ icon, label, href, primary, external, download }) => (
         <a
           href={href}
           class={`social-pill${primary ? ' social-pill--primary' : ''}`}
           target={external ? '_blank' : undefined}
           rel={external ? 'noopener noreferrer' : undefined}
+          download={download}
         >
-          <Icon name={name} />
+          <Icon name={icon} />
           {label}
         </a>
       ))}
@@ -82,46 +95,39 @@ const actions = [
   </div>
 </section>
 
-<!-- ── Typing effect: JS vanilla ── -->
+<!-- ── Efecto de tipeo ── -->
 <script>
-  const phrases: string[] = ['Full Stack Developer', 'Dev + IA Agent', 'Profesor de Programación'];
-  const el       = document.getElementById('typed-text');
-  let current    = 0;
-  let charIndex  = 0;
-  let isDeleting = false;
+  const headline = document.getElementById('hero-headline');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function type() {
-    if (!el) return;
+  // El titular entra con la animación del hero a los 450ms. Si el script llega después
+  // ya se está leyendo, y borrarlo para volver a escribirlo sería un parpadeo.
+  if (headline && !reduceMotion && performance.now() < 450) {
+    const text = headline.textContent ?? '';
+    // Lo que falta escribir ocupa su lugar con opacity 0: no mueve el layout y los
+    // lectores de pantalla leen el titular entero desde el principio.
+    const typed = document.createElement('span');
+    const rest = document.createElement('span');
+    typed.className = 'headline-typed';
+    rest.style.opacity = '0';
+    rest.textContent = text;
+    headline.classList.add('is-typing');
+    headline.replaceChildren(typed, rest);
 
-    const phrase = phrases[current];
-
-    if (isDeleting) {
-      charIndex--;
-      el.textContent = phrase.slice(0, charIndex);
-    } else {
-      charIndex++;
-      el.textContent = phrase.slice(0, charIndex);
-    }
-
-    // Calcular próximo delay
-    let delay = isDeleting ? 55 : 95;
-
-    if (!isDeleting && charIndex === phrase.length) {
-      // Terminó de escribir → esperar antes de borrar
-      delay = 2000;
-      isDeleting = true;
-    } else if (isDeleting && charIndex === 0) {
-      // Terminó de borrar → siguiente frase
-      isDeleting = false;
-      current = (current + 1) % phrases.length;
-      delay = 450;
-    }
-
-    setTimeout(type, delay);
+    let count = 0;
+    const type = () => {
+      count++;
+      typed.textContent = text.slice(0, count);
+      rest.textContent = text.slice(count);
+      if (count < text.length) {
+        setTimeout(type, 45);
+      } else {
+        headline.classList.remove('is-typing');
+        headline.textContent = text;
+      }
+    };
+    setTimeout(type, 900);
   }
-
-  // Iniciar después de que las animaciones de entrada terminen (último delay + duración)
-  setTimeout(type, 1330);
 </script>
 
 <style>
@@ -249,31 +255,30 @@ const actions = [
     margin-top: 0.25rem;
   }
 
-  /* ── Fila de typing ── */
-  .hero-typing-row {
-    display: flex;
-    align-items: center;
-    min-height: 3rem;
+  /* ── Titular ── */
+  .hero-headline {
     margin-top: 0.25rem;
-  }
-
-  .typed-text {
     font-size: clamp(1.2rem, 3.5vw, 1.6rem);
-    color: var(--text-accent);
-    text-shadow: var(--glow-sm);
+    line-height: 1.45;
     font-weight: 500;
     letter-spacing: 0.02em;
+    color: var(--text-accent);
+    text-shadow: var(--glow-sm);
   }
 
-  /* Cursor bloque tipo terminal */
-  .typing-cursor {
-    display: inline-block;
+  /* Cursor bloque tipo terminal. Fuera de flujo: si ocupara lugar, el corte de línea del
+     titular cambiaría mientras se escribe. Los spans del tipeo los crea el script y no
+     tienen el scope del componente. */
+  #hero-headline:not(.is-typing)::after,
+  #hero-headline :global(.headline-typed)::after {
+    content: '';
+    position: absolute;
     width: 0.55em;
     height: 1.15em;
+    margin: 0.15em 0 0 5px;
     background-color: var(--text-accent);
-    vertical-align: text-bottom;
-    margin-left: 3px;
     box-shadow: var(--glow-sm);
+    animation: blink 1s step-end infinite;
   }
 
   /* ── Bio ── */
@@ -291,16 +296,11 @@ const actions = [
     text-shadow: var(--glow-sm);
   }
 
-  .hero-bio em {
-    color: var(--text-primary);
-    font-style: normal;
-  }
-
   /* ── Acciones y redes ── */
   .hero-socials {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 0.6rem;
     margin-top: 0.75rem;
   }
 
@@ -310,7 +310,7 @@ const actions = [
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.5rem 1rem;
+    padding: 0.5rem 0.8rem;
     font-size: 0.85rem;
     letter-spacing: 0.05em;
     color: var(--text-muted);

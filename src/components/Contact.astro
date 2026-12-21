@@ -1,52 +1,65 @@
 ---
 import Icon from './Icon.astro';
+import { cvFiles } from '../config/cv';
+import { contact } from '../config/site';
+import { getTexts, toLocale } from '../i18n';
 
-type IconName = 'email' | 'github' | 'linkedin' | 'whatsapp';
+const { contact: t, cv: cvTexts } = getTexts(toLocale(Astro.currentLocale));
+
+type IconName = 'email' | 'github' | 'linkedin' | 'whatsapp' | 'download';
 
 interface ContactLink {
   label:   string;
   value:   string;
   href:    string;
   iconKey: IconName;
+  download?: boolean;
 }
 
 const contactLinks: ContactLink[] = [
   {
     label:   'email',
-    value:   'agustintarico9@gmail.com',
-    href:    'mailto:agustintarico9@gmail.com',
+    value:   contact.email,
+    href:    `mailto:${contact.email}`,
     iconKey: 'email',
   },
   {
     label:   'github',
     value:   'github.com/atarico',
-    href:    'https://github.com/atarico',
+    href:    contact.githubUrl,
     iconKey: 'github',
   },
   {
     label:   'linkedin',
     value:   'linkedin.com/in/agustin-tarico',
-    href:    'https://linkedin.com/in/agustin-tarico',
+    href:    contact.linkedinUrl,
     iconKey: 'linkedin',
   },
   {
     label:   'whatsapp',
-    value:   '+54 11 5664 3612',
-    href:    'https://wa.me/541156643612',
+    value:   contact.phone,
+    href:    contact.whatsappUrl,
     iconKey: 'whatsapp',
   },
+  ...cvFiles.map(({ locale, href }) => ({
+    label:   'cv',
+    value:   cvTexts.fileLabel[locale],
+    href,
+    iconKey: 'download' as const,
+    download: true,
+  })),
 ];
 ---
 
 <section id="contact" class="contact-section" aria-labelledby="contact-title">
   <div class="contact-inner">
 
-    <h2 id="contact-title" class="sr-only">Contacto</h2>
+    <h2 id="contact-title" class="sr-only">{t.title}</h2>
 
     <!-- ── Título terminal ── -->
     <header class="contact-header reveal">
       <p class="section-label">
-        <span class="label-prefix">&gt;</span> ssh atarico@contacto
+        <span class="label-prefix">&gt;</span> {t.command}
       </p>
       <p class="section-meta">
         <span class="meta-ok">Connection established.</span>
@@ -84,6 +97,7 @@ const contactLinks: ContactLink[] = [
               class="contact-form"
               novalidate
               id="contact-form"
+              data-messages={JSON.stringify(t.form)}
             >
               <!-- Honeypot anti-bot (Web3Forms ignora envíos con este campo lleno) -->
               <input
@@ -98,7 +112,7 @@ const contactLinks: ContactLink[] = [
               <!-- Campo nombre -->
               <div class="field-group">
                 <label for="name" class="field-label">
-                  <span class="field-arrow">&gt;</span> nombre
+                  <span class="field-arrow">&gt;</span> {t.form.name}
                   <span class="field-required" aria-hidden="true">*</span>
                 </label>
                 <input
@@ -116,7 +130,7 @@ const contactLinks: ContactLink[] = [
               <!-- Campo email -->
               <div class="field-group">
                 <label for="email" class="field-label">
-                  <span class="field-arrow">&gt;</span> email
+                  <span class="field-arrow">&gt;</span> {t.form.email}
                   <span class="field-required" aria-hidden="true">*</span>
                 </label>
                 <input
@@ -134,7 +148,7 @@ const contactLinks: ContactLink[] = [
               <!-- Campo mensaje -->
               <div class="field-group">
                 <label for="message" class="field-label">
-                  <span class="field-arrow">&gt;</span> mensaje
+                  <span class="field-arrow">&gt;</span> {t.form.message}
                   <span class="field-required" aria-hidden="true">*</span>
                 </label>
                 <textarea
@@ -152,7 +166,7 @@ const contactLinks: ContactLink[] = [
               <div class="form-footer">
                 <button type="submit" class="btn-submit" id="submit-btn">
                   <span class="btn-prefix" aria-hidden="true">$</span>
-                  <span class="btn-text">Enviar mensaje</span>
+                  <span class="btn-text">{t.form.submit}</span>
                 </button>
                 <p class="form-status" id="form-status" aria-live="polite"></p>
               </div>
@@ -167,7 +181,7 @@ const contactLinks: ContactLink[] = [
 
         <p class="info-intro">
           <span class="info-prompt">&gt;&nbsp;</span>
-          ¿Preferís el contacto directo?
+          {t.direct}
         </p>
 
         <ul class="info-links">
@@ -181,8 +195,10 @@ const contactLinks: ContactLink[] = [
                 class="info-link"
                 target={link.href.startsWith('http') ? '_blank' : undefined}
                 rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                download={link.download}
+                aria-label={link.download ? `${cvTexts.download}: ${link.value}` : undefined}
               >
-                <span class="info-prefix" aria-hidden="true">[<Icon name={link.iconKey} />]</span>
+                <span class="info-prefix" aria-hidden="true"><Icon name={link.iconKey} /></span>
                 <span class="info-label">{link.label}</span>
                 <span class="info-sep" aria-hidden="true">→</span>
                 <span class="info-value">{link.value}</span>
@@ -194,7 +210,7 @@ const contactLinks: ContactLink[] = [
         <!-- Nota sobre tiempo de respuesta -->
         <p class="info-footer">
           <span class="info-comment">//</span>
-          Respondo en menos de 24hs.
+          {t.responseTime}
         </p>
 
       </div>
@@ -227,15 +243,30 @@ const contactLinks: ContactLink[] = [
   const submitBtn  = document.getElementById('submit-btn')     as HTMLButtonElement | null;
   const btnText    = submitBtn?.querySelector<HTMLElement>('.btn-text');
 
+  // Los textos viajan por atributo: el diccionario completo no va al bundle.
+  const messages: Record<string, string> = JSON.parse(form?.dataset.messages ?? '{}');
+
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-  const showError = (msg: string) => {
+  // Con `field`, el error es de ese campo: lo marca, lo asocia al mensaje y le lleva el
+  // foco, así quien navega con teclado o lector de pantalla corrige sin buscarlo.
+  const showError = (msg: string, field: string) => {
     if (!statusEl || !submitBtn || !btnText) return;
+    const input = document.getElementById(field);
+    input?.setAttribute('aria-invalid', 'true');
+    input?.setAttribute('aria-describedby', 'form-status');
     statusEl.textContent = `✗ ${msg}`;
     statusEl.className = 'form-status status-error';
-    btnText.textContent = 'Enviar mensaje';
+    btnText.textContent = messages.submit;
     submitBtn.disabled = false;
+    input?.focus();
   };
+
+  form?.addEventListener('input', (e) => {
+    const input = e.target as HTMLElement;
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+  });
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -243,7 +274,7 @@ const contactLinks: ContactLink[] = [
 
     // Estado: enviando
     submitBtn.disabled = true;
-    btnText.textContent = 'Enviando...';
+    btnText.textContent = messages.sending;
     statusEl.textContent = '';
     statusEl.className = 'form-status';
 
@@ -252,22 +283,22 @@ const contactLinks: ContactLink[] = [
     const message = (form.elements.namedItem('message') as HTMLTextAreaElement | null)?.value.trim()   ?? '';
 
     if (!name || name.length > 100) {
-      showError('El nombre es requerido (máx. 100 caracteres).');
+      showError(messages.nameError, 'name');
       return;
     }
     if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
-      showError('Ingresá un email válido.');
+      showError(messages.emailError, 'email');
       return;
     }
     if (!message || message.length > 5000) {
-      showError('El mensaje es requerido (máx. 5000 caracteres).');
+      showError(messages.messageError, 'message');
       return;
     }
 
     try {
       const formData = new FormData(form);
       formData.append('access_key', 'e6f7bde7-414f-43cb-bc78-69fcff3e21e2');
-      formData.append('subject', `Nuevo mensaje desde el portfolio — ${name}`);
+      formData.append('subject', `${messages.subject} — ${name}`);
       formData.append('from_name', name);
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
@@ -277,18 +308,18 @@ const contactLinks: ContactLink[] = [
       const data = await res.json();
 
       if (res.ok && data.success) {
-        statusEl.textContent = '✓ Mensaje enviado correctamente.';
+        statusEl.textContent = `✓ ${messages.success}`;
         statusEl.classList.add('status-ok');
         form.reset();
-        btnText.textContent = 'Enviar mensaje';
+        btnText.textContent = messages.submit;
         submitBtn.disabled = false;
       } else {
         throw new Error(data.message ?? 'server-error');
       }
     } catch {
-      statusEl.textContent = '✗ Error al enviar. Intentá de nuevo.';
+      statusEl.textContent = `✗ ${messages.failure}`;
       statusEl.classList.add('status-error');
-      btnText.textContent = 'Enviar mensaje';
+      btnText.textContent = messages.submit;
       submitBtn.disabled = false;
     }
   });
@@ -436,13 +467,12 @@ const contactLinks: ContactLink[] = [
   .field-input {
     width: 100%;
     background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.4);
     border-radius: 3px;
     color: var(--text-primary);
     font-family: inherit;
     font-size: 1rem;
     padding: 0.5rem 0.75rem;
-    outline: none;
     transition:
       border-color 0.2s ease,
       box-shadow   0.2s ease,
@@ -452,6 +482,14 @@ const contactLinks: ContactLink[] = [
 
   .field-input::placeholder {
     color: transparent;
+  }
+
+  .field-input[aria-invalid] {
+    border-color: #ff5f57;
+  }
+
+  .field-input:focus-visible {
+    outline-offset: 1px;
   }
 
   .field-input:focus {
@@ -573,8 +611,8 @@ const contactLinks: ContactLink[] = [
 
   .info-link {
     display: grid;
-    grid-template-columns: 2.2rem 4.5rem auto 1fr;
-    align-items: baseline;
+    grid-template-columns: 1.25rem 4.5rem auto 1fr;
+    align-items: center;
     gap: 0 0.5rem;
     padding: 0.55rem 0.6rem;
     border-radius: 4px;
@@ -589,19 +627,17 @@ const contactLinks: ContactLink[] = [
   .info-prefix {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: center;
     color: var(--text-accent);
-    opacity: 0.55;
   }
 
   /* `:global` es obligatorio: el `<svg>` lo renderiza Icon.astro y no recibe el
      atributo de scope de este componente, así que `.info-prefix svg` compilaba a
      `svg[data-astro-cid-…]` y no matcheaba nada — los íconos quedaban sin dimensionar. */
   .info-prefix :global(svg) {
-    width: 0.6rem;
-    height: 0.6rem;
+    width: 1.05rem;
+    height: 1.05rem;
     flex-shrink: 0;
-    vertical-align: middle;
   }
 
   .info-label {
@@ -648,7 +684,7 @@ const contactLinks: ContactLink[] = [
   /* ── Mobile ── */
   @media (max-width: 480px) {
     .info-link {
-      grid-template-columns: 2rem 4rem auto 1fr;
+      grid-template-columns: 1.25rem 4rem auto 1fr;
     }
 
     .info-value {

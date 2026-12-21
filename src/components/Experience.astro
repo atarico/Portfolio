@@ -1,5 +1,17 @@
 ---
-import { experience } from '../data/experience';
+import { caseStudies } from '../data/cases';
+import { experience, type Experience } from '../data/experience';
+import { getTexts, toLocale } from '../i18n';
+import { routes } from '../i18n/routes';
+import { getStars } from '../lib/github-stars';
+
+const locale = toLocale(Astro.currentLocale);
+const texts = getTexts(locale);
+const t = texts.experience;
+
+const stars = await getStars();
+const describe = ({ description, starsFrom = [] }: Experience) =>
+  description[locale].replace('{stars}', String(starsFrom.reduce((sum, repo) => sum + stars[repo], 0)));
 
 // Hash corto simulado a partir del índice, para el look de "git log"
 const fakeHashes = ['a3f9c12', 'e81b047', 'c502fd9', '7d3ae61', '1b6c8e4'];
@@ -8,7 +20,7 @@ const fakeHashes = ['a3f9c12', 'e81b047', 'c502fd9', '7d3ae61', '1b6c8e4'];
 <section id="experience" class="exp-section" aria-labelledby="experience-title">
   <div class="exp-inner">
 
-    <h2 id="experience-title" class="sr-only">Experiencia</h2>
+    <h2 id="experience-title" class="sr-only">{t.title}</h2>
 
     <!-- ── Título terminal ── -->
     <header class="exp-header reveal">
@@ -23,7 +35,7 @@ const fakeHashes = ['a3f9c12', 'e81b047', 'c502fd9', '7d3ae61', '1b6c8e4'];
     </header>
 
     <!-- ── Timeline ── -->
-    <ol class="timeline" aria-label="Historial de experiencia">
+    <ol class="timeline" aria-label={t.listLabel}>
       {experience.map((job, i) => (
         <li
           class={`timeline-item reveal${job.highlight ? ' is-highlight' : ''}`}
@@ -38,31 +50,32 @@ const fakeHashes = ['a3f9c12', 'e81b047', 'c502fd9', '7d3ae61', '1b6c8e4'];
           <article class="commit-card">
             <!-- Hash + periodo -->
             <div class="commit-meta">
-              <span class="commit-hash" aria-label="Hash de commit">
+              <span class="commit-hash" aria-hidden="true">
                 {fakeHashes[i] ?? fakeHashes[0]}
               </span>
               <span class="commit-sep">·</span>
-              <time class="commit-period">{job.period}</time>
-              {job.highlight && (
-                <span class="highlight-badge" aria-label="Posición destacada">
-                  ★ destacado
-                </span>
-              )}
+              <time class="commit-period">{job.period[locale]}</time>
             </div>
 
             <!-- Rol -->
-            <h3 class="commit-role">{job.role}</h3>
+            <h3 class="commit-role">{job.role[locale]}</h3>
 
             <!-- Empresa -->
             <p class="commit-company">
-              <span class="company-arrow">&gt;&nbsp;</span>{job.company}
+              <span class="company-arrow">&gt;&nbsp;</span>{job.company[locale]}
             </p>
 
             <!-- Descripción -->
-            <p class="commit-description">{job.description}</p>
+            <p class="commit-description">{describe(job)}</p>
+
+            {job.caseStudy && (
+              <a class="commit-case" href={routes[job.caseStudy][locale]}>
+                {t.readCase(caseStudies[job.caseStudy].title)} <span aria-hidden="true">→</span>
+              </a>
+            )}
 
             <!-- Tech tags -->
-            <ul class="commit-tags" aria-label="Tecnologías">
+            <ul class="commit-tags" aria-label={texts.common.technologies}>
               {job.tech.map((t) => (
                 <li class="tag">{t}</li>
               ))}
@@ -292,6 +305,20 @@ const fakeHashes = ['a3f9c12', 'e81b047', 'c502fd9', '7d3ae61', '1b6c8e4'];
     color: var(--text-muted);
     line-height: 1.8;
     max-width: 52rem;
+  }
+
+  .commit-case {
+    align-self: flex-start;
+    font-size: 0.9rem;
+    color: var(--text-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--border-accent);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.2s ease;
+  }
+
+  .commit-case:hover {
+    text-decoration-color: var(--text-accent);
   }
 
   /* Tags */

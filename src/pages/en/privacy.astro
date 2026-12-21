@@ -1,0 +1,131 @@
+---
+import PrivacyLayout from '../../layouts/PrivacyLayout.astro';
+import { contact } from '../../config/site';
+
+// Visible date of the last review: update it whenever the text changes, here and in
+// ../privacidad.astro.
+const lastUpdated = 'December 19, 2026';
+const contactEmail = contact.email;
+---
+
+<PrivacyLayout
+  title="Privacy policy | Agustín Tarico"
+  description="Which personal data this portfolio processes, what it is used for and how to ask for its deletion."
+  heading="Privacy policy"
+  command="cat privacy.md"
+  updated={`Last updated: ${lastUpdated}`}
+>
+
+  <section>
+    <h2># Summary</h2>
+    <p>
+      This site has no analytics or tracking pixels, and it does not store data in a
+      database of its own. It uses a single cookie, <code>lang</code>, which remembers the
+      language you chose. The only personal data that reaches me is what you voluntarily
+      write in the contact form.
+    </p>
+  </section>
+
+  <section>
+    <h2># Data controller</h2>
+    <p>
+      Agustín Tarico, contact at
+      <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+    </p>
+  </section>
+
+  <section>
+    <h2># What data is processed</h2>
+    <ul>
+      <li><strong>Contact form:</strong> name, email and the message you write.</li>
+      <li>
+        <strong>Chat with the agent:</strong> the questions you write in "Ask my agent". The
+        conversation lives in the browser tab and is gone when you close it.
+      </li>
+      <li>
+        <strong>Technical data:</strong> like any website, the server that hosts it
+        (Vercel) may log technical connection data, such as the IP address and the
+        browser, for security and operation. I do not use it to identify you.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2># Cookies</h2>
+    <p>
+      The <code>lang</code> cookie is stored only if you change the language with the
+      ES/EN selector. It contains the chosen language (<code>es</code> or
+      <code>en</code>), lasts one year and cannot identify you. You can delete it from
+      your browser.
+    </p>
+  </section>
+
+  <section>
+    <h2># What it is used for</h2>
+    <p>
+      The form data is used only to read your message and reply to you. It is not used for
+      advertising, it is not sold, and it is not shared with anyone beyond the services
+      needed for the message to arrive.
+    </p>
+  </section>
+
+  <section>
+    <h2># Third-party services</h2>
+    <ul>
+      <li>
+        <strong>Web3Forms:</strong> processes the form submission and forwards it to me by
+        email. According to its
+        <a href="https://web3forms.com/privacy" target="_blank" rel="noopener noreferrer">privacy policy</a>,
+        it keeps submissions for up to three years.
+      </li>
+      <li>
+        <strong>Portfolio Agent:</strong> the chat sends your questions to this project of
+        mine, hosted on Vercel, which passes them to the AI model provider that answers:
+        Groq, Google or Anthropic. They are sent only when you ask something.
+      </li>
+      <li>
+        <strong>Vercel:</strong> hosts the site. Its
+        <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">privacy policy</a>
+        explains how it handles technical data.
+      </li>
+      <li>
+        <strong>External links:</strong> if you write to me by email, WhatsApp, GitHub or
+        LinkedIn, the privacy policy of each service applies.
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2># How long it is kept</h2>
+    <p>
+      Messages stay in my mailbox while the conversation lasts or until you ask me to
+      delete them.
+    </p>
+  </section>
+
+  <section>
+    <h2># Your rights</h2>
+    <p>
+      You can ask to access, correct or delete your data by writing to
+      <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. I will delete your message from
+      my mailbox and, where applicable, the submission stored in Web3Forms.
+    </p>
+    <p class="legal-notice">
+      Under Argentine law, the owner of the personal data may exercise the right of access
+      free of charge at intervals of no less than six months, unless a legitimate interest
+      is proven, as established in article 14, paragraph 3 of Law No. 25,326. The Agency of
+      Access to Public Information, as the enforcement authority of Law No. 25,326, handles
+      the complaints and claims of those whose rights are affected by a breach of the
+      personal data protection rules in force.
+    </p>
+  </section>
+
+  <section>
+    <h2># Changes</h2>
+    <p>
+      If this policy changes, the new version is published on this page with its update
+      date.
+    </p>
+  </section>
+
+</PrivacyLayout>

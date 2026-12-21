@@ -1,0 +1,498 @@
+---
+import { agent } from '../config/site';
+import { getTexts, toLocale } from '../i18n';
+
+const t = getTexts(toLocale(Astro.currentLocale)).agent;
+---
+
+<section id="agent" class="agent-section" aria-labelledby="agent-title">
+  <div class="agent-inner">
+
+    <header class="agent-header reveal">
+      <p class="section-label">
+        <span class="label-prefix">&gt;</span> {t.command}
+      </p>
+      <h2 id="agent-title" class="agent-title">{t.title}</h2>
+      <p class="agent-intro">{t.intro}</p>
+    </header>
+
+    <!-- Los textos y el endpoint viajan por atributo: el módulo del chat se descarga
+         recién cuando el visitante lo usa. -->
+    <div
+      class="agent-terminal reveal"
+      style="transition-delay: 120ms"
+      data-agent-chat
+      data-endpoint={agent.chatEndpoint}
+      data-demo={agent.demoUrl}
+      data-messages={JSON.stringify(t.messages)}
+    >
+      <div class="terminal-titlebar">
+        <span class="dot dot-red"    aria-hidden="true"></span>
+        <span class="dot dot-yellow" aria-hidden="true"></span>
+        <span class="dot dot-green"  aria-hidden="true"></span>
+        <span class="terminal-title">portfolio-agent</span>
+        <a class="agent-demo" href={agent.demoUrl} target="_blank" rel="noopener noreferrer">
+          {t.messages.demo} <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="agent-body">
+        <!-- Con scroll propio: `tabindex` para poder recorrerlo con el teclado. -->
+        <div class="agent-log" role="log" aria-live="off" aria-label={t.logLabel} tabindex="0" hidden></div>
+
+        <p class="agent-suggestions-label" id="agent-suggestions">{t.suggestionsLabel}</p>
+        <ul class="agent-suggestions" aria-labelledby="agent-suggestions">
+          {t.suggestions.map((question) => (
+            <li>
+              <button type="button" class="agent-suggestion" data-question={question}>
+                <span class="suggestion-prompt" aria-hidden="true">&gt;</span>{question}
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <form class="agent-form">
+          <label for="agent-question" class="agent-label">{t.inputLabel}</label>
+          <div class="agent-row">
+            <span class="agent-prompt" aria-hidden="true">$</span>
+            <input
+              id="agent-question"
+              name="question"
+              type="text"
+              class="agent-input"
+              maxlength="500"
+              required
+              autocomplete="off"
+              enterkeyhint="send"
+              aria-describedby="agent-note"
+            />
+            <button type="submit" class="agent-button" data-send>{t.send}</button>
+            <button type="button" class="agent-button agent-button--stop" data-stop hidden>{t.stop}</button>
+          </div>
+        </form>
+
+        <p class="agent-note" id="agent-note">{t.note}</p>
+        <p class="sr-only" role="status" data-status></p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  import type { AgentChatMessages } from '../lib/agent-chat/client';
+
+  const root = document.querySelector<HTMLElement>('[data-agent-chat]');
+
+  document.querySelectorAll<HTMLElement>('#agent .reveal').forEach((target) => {
+    new IntersectionObserver((entries, observer) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      target.classList.add('is-visible');
+      observer.disconnect();
+    }, { threshold: 0.1 }).observe(target);
+  });
+
+  if (root) {
+    const form   = root.querySelector<HTMLFormElement>('.agent-form')!;
+    const input  = root.querySelector<HTMLInputElement>('.agent-input')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const messages: AgentChatMessages = JSON.parse(root.dataset.messages!);
+
+    // Carga diferida: ni el módulo ni el endpoint se tocan hasta la primera interacción.
+    const open = async () => {
+      const { createAgentChat } = await import('../lib/agent-chat/client');
+      return createAgentChat({
+        root,
+        form,
+        input,
+        status,
+        log:  root.querySelector<HTMLElement>('.agent-log')!,
+        send: root.querySelector<HTMLButtonElement>('[data-send]')!,
+        stop: root.querySelector<HTMLButtonElement>('[data-stop]')!,
+      }, messages);
+    };
+
+    let chat: ReturnType<typeof open> | undefined;
+    const load = () => {
+      chat ??= open();
+      // Un fallo de red no deja el chat muerto: el próximo intento vuelve a pedir el módulo.
+      chat.catch(() => { chat = undefined; });
+      return chat;
+    };
+
+    const ask = async (question: string) => {
+      try {
+        await (await load()).ask(question);
+      } catch {
+        status.classList.remove('sr-only');
+        status.textContent = messages.error;
+      }
+    };
+
+    input.addEventListener('focus', () => void load().catch(() => {}), { once: true });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      void ask(input.value);
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-question]').forEach((button) =>
+      button.addEventListener('click', () => void ask(button.dataset.question!))
+    );
+  }
+</script>
+
+<style>
+  .agent-section {
+    padding: 4rem 1.5rem;
+  }
+
+  .agent-inner {
+    max-width: 64rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .agent-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .agent-title {
+    font-size: clamp(1.4rem, 4vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+
+  .agent-intro {
+    max-width: 44rem;
+    color: var(--text-muted);
+    line-height: 1.8;
+  }
+
+  /* ── Ventana ── */
+  .agent-terminal {
+    border: 1px solid var(--border-accent);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: var(--glow-sm), 0 12px 36px rgba(0, 0, 0, 0.45);
+  }
+
+  .terminal-title {
+    margin-left: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .agent-demo {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--text-accent);
+    padding-block: 0.25rem;
+  }
+
+  .agent-demo:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .agent-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem 1.25rem;
+    background: rgba(10, 10, 10, 0.97);
+  }
+
+  /* ── Preguntas sugeridas ── */
+  .agent-suggestions-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .agent-suggestions {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: -0.4rem;
+  }
+
+  .agent-suggestion {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    font: inherit;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    text-align: left;
+    color: var(--text-primary);
+    background: rgba(0, 255, 65, 0.04);
+    border: 1px solid var(--border-accent);
+    border-radius: 1.2rem;
+    cursor: pointer;
+    transition:
+      color        0.2s ease,
+      border-color 0.2s ease,
+      box-shadow   0.2s ease;
+  }
+
+  .agent-suggestion:hover:not(:disabled) {
+    color: var(--text-accent);
+    border-color: var(--text-accent);
+    box-shadow: var(--glow-sm);
+  }
+
+  .agent-suggestion:disabled {
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+
+  .suggestion-prompt {
+    color: var(--text-accent);
+    font-weight: 700;
+  }
+
+  /* Sin JS no hay chat: queda el link a la demo de la barra de título. */
+  :global(html:not(.js)) .agent-body {
+    display: none;
+  }
+
+  /* ── Formulario ── */
+  .agent-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .agent-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.4rem 0.4rem 0.85rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 6px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .agent-row:focus-within {
+    border-color: var(--text-accent);
+    box-shadow: var(--glow-sm);
+  }
+
+  .agent-prompt {
+    color: var(--text-accent);
+    font-weight: 700;
+  }
+
+  .agent-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.4rem 0;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--text-primary);
+    caret-color: var(--text-accent);
+    background: none;
+    border: 0;
+  }
+
+  /* El foco lo marca toda la fila; el outline interno sería un segundo recuadro. */
+  .agent-input:focus-visible {
+    outline: 2px solid transparent;
+  }
+
+  .agent-button {
+    flex-shrink: 0;
+    padding: 0.45rem 1rem;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--bg-primary);
+    background: var(--text-accent);
+    border: 1px solid var(--text-accent);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .agent-button:hover {
+    box-shadow: var(--glow-md);
+  }
+
+  .agent-button--stop {
+    color: var(--text-accent);
+    background: none;
+  }
+
+  .agent-button[hidden] {
+    display: none;
+  }
+
+  .agent-note {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  /* ── Conversación: la crea el módulo del chat, así que va sin scope ── */
+  .agent-log {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-height: min(30rem, 65vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 0.5rem;
+  }
+
+  .agent-log[hidden] {
+    display: none;
+  }
+
+  .agent-log :global(.msg) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  .agent-log :global(.msg-author) {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-accent);
+  }
+
+  .agent-log :global(.msg--user .msg-author) {
+    color: #5ccfe6;
+  }
+
+  .agent-log :global(.msg-text) {
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .agent-log :global(.answer) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .agent-log :global(.answer:empty),
+  .agent-log :global(.msg-tools:empty) {
+    display: none;
+  }
+
+  .agent-log :global(.answer-heading),
+  .agent-log :global(.answer strong) {
+    font-weight: 700;
+  }
+
+  .agent-log :global(.answer ul),
+  .agent-log :global(.answer ol) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-left: 1.5rem;
+  }
+
+  .agent-log :global(.answer ul) { list-style: square; }
+  .agent-log :global(.answer ol) { list-style: decimal; }
+  .agent-log :global(.answer li::marker) { color: var(--text-accent); }
+
+  .agent-log :global(.answer a),
+  .agent-log :global(.msg-error a) {
+    color: var(--text-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .agent-log :global(.answer code) {
+    padding: 0.1rem 0.35rem;
+    font-size: 0.88em;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 3px;
+  }
+
+  .agent-log :global(.answer pre),
+  .agent-log :global(.answer-table) {
+    overflow-x: auto;
+  }
+
+  .agent-log :global(.answer pre) {
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 4px;
+  }
+
+  .agent-log :global(.answer pre code) {
+    padding: 0;
+    background: none;
+    overflow-wrap: normal;
+  }
+
+  .agent-log :global(.answer table) {
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  .agent-log :global(.answer th),
+  .agent-log :global(.answer td) {
+    padding: 0.35rem 0.7rem;
+    text-align: left;
+    vertical-align: top;
+    border: 1px solid var(--border-accent);
+  }
+
+  /* Herramientas que usó el agente, una por línea, como en un log */
+  .agent-log :global(.msg-tools) {
+    list-style: none;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .agent-log :global(.msg-tools li::before) {
+    content: '└─ ';
+    color: var(--text-accent);
+  }
+
+  .agent-log :global(.msg-thinking) {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .agent-log :global(.msg-thinking::after) {
+    content: '▋';
+    margin-left: 0.35rem;
+    color: var(--text-accent);
+    animation: blink 1s step-end infinite;
+  }
+
+  .agent-log :global(.msg-error) {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: #febc2e;
+  }
+
+  @media (max-width: 480px) {
+    .agent-body {
+      padding-inline: 1rem;
+    }
+
+    .agent-button {
+      padding-inline: 0.75rem;
+    }
+  }
+</style>
